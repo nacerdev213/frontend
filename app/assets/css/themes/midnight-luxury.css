@@ -1,0 +1,13 @@
+.theme-midnight-luxury {
+    font-family: 'Cinzel', serif;
+    color: #f9fafb;
+    background: #0f172a;
+}
+
+.theme-midnight-luxury .font-serif {
+    font-family: 'Cinzel', serif;
+}
+
+.theme-midnight-luxury .font-sans {
+    font-family: 'Inter', sans-serif;
+}
