@@ -1,6 +1,6 @@
 <template>
   <div
-    class="theme-seafood-sushi min-h-screen overflow-hidden bg-[linear-gradient(180deg,#edfdfd_0%,#e8f8fb_40%,#f7ffff_100%)] text-[#0c4b4b]"
+    class="theme-seafood-sushi min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#edfdfd_0%,#e8f8fb_40%,#f7ffff_100%)] text-[#0c4b4b]"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
     <header class="relative isolate overflow-hidden" :style="{ minHeight: settings?.show_banner ? '40vh' : 'auto' }">
@@ -23,7 +23,7 @@
           <div class="inline-flex items-center gap-3 rounded-full border border-white/40 bg-[#003b43]/36 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.35em] text-[#f3ffff] backdrop-blur-xl"
             :class="settings?.header_align === 'center' ? 'mx-auto' : ''">
             <span class="h-2.5 w-2.5 rounded-full bg-[#7ff9ff] shadow-[0_0_18px_rgba(127,249,255,0.9)]"></span>
-            Ocean premium
+            {{ t_attr(settings?.tagline) || 'Ocean premium' }}
           </div>
 
           <div class="mt-10 flex flex-col transition-all duration-500" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start text-left text-start'">

@@ -1,13 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  ssr: true,
+  ssr: false,
   compatibilityDate: '2025-07-15',
   future: {
     compatibilityVersion: 4,
   },
   devtools: { enabled: false },
 
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt'], // '@vite-pwa/nuxt'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@nuxtjs/sitemap'], // '@vite-pwa/nuxt'],
+
+  site: {
+    url: process.env.NUXT_PUBLIC_SITE_URL || 'https://c.menuo.net', // استبدل النطاق بنطاقك الفعلي
+  },
 
   imports: {
     dirs: ['composables']
@@ -97,7 +101,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api',
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://be.menuo.net/api',
     },
   },
 })

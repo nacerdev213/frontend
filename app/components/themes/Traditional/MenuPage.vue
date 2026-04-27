@@ -1,6 +1,6 @@
 <template>
   <div
-    class="theme-traditional min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fff9f1_0%,#fff4e8_42%,#fffdf8_100%)] text-[#2c1810]"
+    class="theme-traditional min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fff9f1_0%,#fff4e8_42%,#fffdf8_100%)] text-[#2c1810]"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
     :style="{ 
       fontFamily: 'var(--font-body)',
@@ -19,7 +19,7 @@
         <div class="mx-auto max-w-6xl" :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
           <div class="inline-flex items-center gap-3 rounded-full border border-white/45 bg-[#2f1a11]/42 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.38em] text-[#fff8ef] backdrop-blur-xl shadow-lg">
             <span class="h-2 w-2 rounded-full bg-[#efdc9c] shadow-[0_0_16px_rgba(239,220,156,0.8)]"></span>
-            Heritage Edition
+            {{ t_attr(settings?.tagline) || 'Heritage Edition' }}
           </div>
 
             <div class="mt-10 flex flex-col" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start'">

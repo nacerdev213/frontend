@@ -27,10 +27,27 @@
     <!-- Themes Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       <div v-for="theme in filteredThemes" :key="theme.id" class="bg-white rounded-[2.5rem] p-6 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col">
-        <!-- Theme Preview Placeholder -->
-        <div class="aspect-video bg-slate-50 rounded-3xl mb-6 flex items-center justify-center border border-slate-100 relative overflow-hidden group">
-          <div class="absolute inset-0 bg-slate-900/5 group-hover:bg-slate-900/0 transition-colors duration-500"></div>
-          <span class="text-slate-400 font-bold uppercase tracking-widest text-xs z-10">{{ theme.name }} {{ $t('admin.preview') }}</span>
+        <!-- Realistic Mobile Theme Preview -->
+        <div class="h-[280px] w-full bg-slate-50 rounded-[2.5rem] mb-6 flex items-center justify-center border border-slate-100 relative overflow-hidden group/card shadow-inner">
+          <!-- The "Phone" Container -->
+          <div class="relative w-[140px] h-[260px] bg-slate-900 rounded-[2rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all duration-700 group-hover/card:scale-110 group-hover/card:rotate-2">
+            <!-- Dynamic Island -->
+            <div class="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-3 bg-black rounded-full z-10"></div>
+            
+            <!-- Real Preview Image -->
+            <img v-if="theme.preview_image" :src="theme.preview_image" class="w-full h-full object-cover transition-transform duration-[10s] group-hover/card:scale-150" />
+            
+            <!-- Fallback -->
+            <div v-else class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+              <span class="text-[8px] font-black text-white/20 uppercase tracking-widest">{{ theme.name }}</span>
+            </div>
+
+            <!-- Overlays -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-500"></div>
+          </div>
+          
+          <!-- Glossy effect on card -->
+          <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-700"></div>
         </div>
         
         <h3 class="text-xl font-black text-slate-900 tracking-tighter mb-4">{{ theme.name }}</h3>
@@ -68,7 +85,7 @@
               <label class="flex items-center cursor-pointer flex-1">
                 <input type="checkbox" :value="restaurant.id" v-model="selectedRestaurantIds" class="w-5 h-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500 mr-4">
                 <span class="font-bold text-slate-700 group-hover:text-slate-900">{{ typeof restaurant.name === 'object' ? restaurant.name.en : restaurant.name }}</span>
-                <span v-if="restaurant.theme_id === selectedTheme?.id" class="ml-3 text-[10px] uppercase tracking-widest font-black bg-green-50 text-green-600 px-3 py-1 rounded-full border border-green-100">Current</span>
+                <span v-if="restaurant.theme_id === selectedTheme?.id" class="ml-3 text-[10px] uppercase tracking-widest font-black bg-green-50 text-green-600 px-3 py-1 rounded-full border border-green-100">{{ $t('admin.current') }}</span>
               </label>
               
               <NuxtLink :to="`/admin/theme-customize/${selectedTheme?.slug}?restaurantId=${restaurant.id}`" class="text-xs font-bold text-blue-600 hover:text-blue-800 ml-4 px-3 py-1.5 bg-blue-50 rounded-lg transition-colors">

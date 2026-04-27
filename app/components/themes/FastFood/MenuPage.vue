@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fast-food-modern min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fff9f2_0%,#fff2ef_45%,#fffef8_100%)] text-[#201311] pb-24"
+    class="fast-food-modern min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fff9f2_0%,#fff2ef_45%,#fffef8_100%)] text-[#201311] pb-24"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
     <header class="relative isolate overflow-hidden" 
@@ -24,7 +24,7 @@
           <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/34 px-4 py-2 text-[11px] font-black uppercase tracking-[0.35em] text-[#fff7ef] backdrop-blur-xl shadow-xl"
             :class="settings?.header_align === 'center' ? 'mx-auto' : ''">
             <span class="h-2.5 w-2.5 rounded-full bg-[#ffb703] shadow-[0_0_18px_rgba(255,183,3,0.9)]"></span>
-            Street energy
+            {{ t_attr(settings?.tagline) || 'Street energy' }}
           </div>
 
             <div class="mt-10 flex flex-col transition-all duration-500" 

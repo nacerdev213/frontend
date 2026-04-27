@@ -13,7 +13,7 @@
         <div class="mx-auto max-w-6xl">
           <div class="inline-flex items-center gap-3 rounded-full border border-[#d4af37]/35 bg-black/35 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.45em] text-[#ffe6a0] backdrop-blur-xl">
             <span class="h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_16px_rgba(212,175,55,0.9)]"></span>
-            Signature Experience
+            {{ t_attr(settings?.tagline) || 'Signature Experience' }}
           </div>
 
           <div class="mt-10 flex flex-col transition-all duration-500" 

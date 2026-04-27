@@ -1,6 +1,6 @@
 <template>
   <div
-    class="theme-pizzeria min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fff7ee_0%,#fff2e5_42%,#fffaf4_100%)] text-[#4f2415] pt-8"
+    class="theme-pizzeria min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fff7ee_0%,#fff2e5_42%,#fffaf4_100%)] text-[#4f2415] pt-8"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
     <header class="relative isolate overflow-hidden px-4 pb-16 pt-10 md:px-8">
@@ -17,7 +17,7 @@
               <div class="absolute inset-0 bg-gradient-to-b from-[#71321d]/28 via-[#71321d]/52 to-[#71321d]/76"></div>
           </div>
           <div class="absolute left-6 top-6 rounded-full bg-[#fff7ed]/90 px-4 py-2 text-[11px] font-black uppercase tracking-[0.35em] text-[#b64926] shadow-lg">
-            Pizza Atelier
+            {{ t_attr(settings?.tagline) || 'Pizza Atelier' }}
           </div>
           <div class="absolute right-6 top-6 rounded-full border border-white/35 bg-black/28 px-4 py-2 text-[11px] font-black uppercase tracking-[0.28em] text-[#fff8f2] backdrop-blur-lg">
             Italian soul

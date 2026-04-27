@@ -1,6 +1,6 @@
 <template>
   <div
-    class="cafe-cozy min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fffaf8_0%,#fff6f2_45%,#fefbf6_100%)] text-[#6d4c41] pb-24"
+    class="cafe-cozy min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fffaf8_0%,#fff6f2_45%,#fefbf6_100%)] text-[#6d4c41] pb-24"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
     <header class="relative isolate overflow-hidden" :style="{ minHeight: settings?.show_banner ? '40vh' : 'auto' }">
@@ -24,7 +24,7 @@
           <div class="inline-flex items-center gap-3 rounded-full border border-white/45 bg-[#4d342d]/34 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.35em] text-[#fff8f6] backdrop-blur-xl"
             :class="settings?.header_align === 'center' ? 'mx-auto' : ''">
             <span class="h-2 w-2 rounded-full bg-[#b7e4c7] shadow-[0_0_16px_rgba(183,228,199,0.8)]"></span>
-            Freshly baked
+            {{ t_attr(settings?.tagline) || 'Freshly baked' }}
           </div>
 
           <div class="mt-10 flex flex-col transition-all duration-500" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start text-left text-start'">

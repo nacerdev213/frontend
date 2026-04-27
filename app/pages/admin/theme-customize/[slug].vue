@@ -12,7 +12,7 @@
         </p>
       </div>
       <div class="flex items-center gap-4">
-        <NuxtLink to="/admin/themes" 
+        <NuxtLink :to="restaurantId ? `/admin/restaurant/${restaurantId}/manage` : '/admin/themes'" 
           class="px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-widest border border-slate-200 text-slate-500 hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm bg-white">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
           {{ $t('admin.back') }}
@@ -166,6 +166,28 @@
                     <div :class="form.show_banner ? 'translate-x-6' : 'translate-x-1'" class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
                  </button>
                </div>
+               
+               <!-- Custom Multi-Lingual Tagline -->
+               <div class="space-y-6 md:col-span-2 pt-8 border-t border-slate-100/50">
+                 <div>
+                   <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 block">{{ $t('admin.design_studio.custom_tagline') }}</label>
+                   <p class="text-[8px] font-bold text-slate-400 uppercase mt-1.5">{{ $t('admin.design_studio.custom_tagline_desc') }}</p>
+                 </div>
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                   <div class="relative group">
+                      <input v-model="form.tagline.ar" type="text" class="w-full bg-slate-50/50 border border-slate-100 rounded-2xl px-5 py-4 text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-[#05b0ac] focus:ring-4 focus:ring-[#05b0ac]/10 transition-all text-right" placeholder="مثال: الإصدار التراثي" dir="rtl">
+                      <div class="absolute top-0 right-4 -translate-y-1/2 bg-white px-2 py-0.5 rounded-full text-[8px] font-black text-[#05b0ac] uppercase tracking-widest border border-slate-100">AR</div>
+                   </div>
+                   <div class="relative group">
+                      <input v-model="form.tagline.en" type="text" class="w-full bg-slate-50/50 border border-slate-100 rounded-2xl px-5 py-4 text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-[#05b0ac] focus:ring-4 focus:ring-[#05b0ac]/10 transition-all font-sans" placeholder="Ex: Heritage Edition" dir="ltr">
+                      <div class="absolute top-0 right-4 -translate-y-1/2 bg-white px-2 py-0.5 rounded-full text-[8px] font-black text-[#05b0ac] uppercase tracking-widest border border-slate-100">EN</div>
+                   </div>
+                   <div class="relative group">
+                      <input v-model="form.tagline.fr" type="text" class="w-full bg-slate-50/50 border border-slate-100 rounded-2xl px-5 py-4 text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-[#05b0ac] focus:ring-4 focus:ring-[#05b0ac]/10 transition-all font-sans" placeholder="Ex: Édition Héritage" dir="ltr">
+                      <div class="absolute top-0 right-4 -translate-y-1/2 bg-white px-2 py-0.5 rounded-full text-[8px] font-black text-[#05b0ac] uppercase tracking-widest border border-slate-100">FR</div>
+                   </div>
+                 </div>
+               </div>
             </div>
           </section>
         </div>
@@ -314,11 +336,12 @@
                    <div v-if="form.show_banner" class="absolute inset-0 bg-gradient-to-br from-black/20 to-black/60 z-0"></div>
 
                    <div class="relative z-10">
-                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md mb-8 flex items-center justify-center text-2xl shadow-xl border border-white/20 group-hover:rotate-12 transition-transform duration-500"
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md mb-8 flex items-center justify-center text-2xl shadow-xl border border-white/20 group-hover:rotate-12 transition-transform duration-500 overflow-hidden"
                       :class="{'mx-auto': form.header_align === 'center'}">
-                      🥗
+                      <img v-if="themeMockData.logo" :src="getAssetUrl(themeMockData.logo)" class="w-full h-full object-contain p-2" />
+                      <span v-else>🥗</span>
                     </div>
-                    <h3 class="text-3xl font-black tracking-tighter mb-2 leading-none" :style="{ fontFamily: form.font_heading }">Maison Gourmet</h3>
+                    <h3 class="text-3xl font-black tracking-tighter mb-2 leading-none" :style="{ fontFamily: form.font_heading }">{{ themeMockData.name }}</h3>
                     <p class="text-[10px] font-black opacity-60 uppercase tracking-[0.2em]" :style="{ fontFamily: form.font_body }">{{ $t('preview.since_1994') }}</p>
                    </div>
                 </div>
@@ -381,203 +404,170 @@
       </div>
     </div>
 
-    <!-- 🌌 Immersive Full Preview Modal -->
+    <!-- 🌌 Immersive Full Preview Studio -->
     <Transition name="modal">
-      <div v-if="showFullPreview" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-2xl flex flex-col overflow-hidden">
-        <!-- Modal Header -->
-        <div class="flex items-center justify-between px-8 py-6 border-b border-white/5 relative z-20 bg-slate-900/40">
-          <div class="flex items-center gap-8">
+      <div v-if="showFullPreview" class="fixed inset-0 z-[100] bg-[#020617]/95 backdrop-blur-3xl flex flex-col overflow-hidden">
+        <!-- Modern Studio Header -->
+        <div class="flex items-center justify-between px-10 py-8 border-b border-white/5 relative z-20 bg-slate-950/20 backdrop-blur-xl">
+          <div class="flex items-center gap-12">
             <div class="flex flex-col">
-              <h3 class="text-white font-black uppercase tracking-[0.3em] text-[10px] mb-1 opacity-50">{{ $t('admin.design_studio.immersive_preview') }}</h3>
-              <div class="flex items-center gap-2">
-                <span class="text-white font-bold text-lg tracking-tight">{{ slug }}</span>
-                <span class="px-2 py-0.5 bg-[#05b0ac]/20 text-[#05b0ac] rounded text-[8px] font-black uppercase tracking-widest border border-[#05b0ac]/30">Active Studio</span>
+              <h3 class="text-white font-black uppercase tracking-[0.4em] text-[10px] mb-2 opacity-40">{{ $t('admin.design_studio.immersive_preview') }}</h3>
+              <div class="flex items-center gap-3">
+                <span class="text-white font-black text-2xl tracking-tighter">{{ slug }}</span>
+                <span class="px-3 py-1 bg-[#05b0ac]/10 text-[#05b0ac] rounded-lg text-[9px] font-black uppercase tracking-widest border border-[#05b0ac]/20 shadow-[0_0_20px_rgba(5,176,172,0.1)]">Studio Mode</span>
               </div>
             </div>
             
-            <div class="h-10 w-px bg-white/10 mx-2"></div>
+            <div class="h-12 w-px bg-white/10 mx-2"></div>
 
-            <div class="flex p-1.5 bg-white/5 rounded-2xl border border-white/10 shadow-inner">
+            <!-- Enhanced Mode Switcher -->
+            <div class="flex p-1.5 bg-white/5 rounded-[1.5rem] border border-white/10 shadow-2xl backdrop-blur-md">
               <button v-for="mode in ['mobile', 'desktop']" :key="mode" @click="previewMode = mode"
-                :class="previewMode === mode ? 'bg-[#05b0ac] text-white shadow-[0_0_20px_rgba(5,176,172,0.4)]' : 'text-white/40 hover:text-white/60'" 
-                class="px-6 py-2.5 transition-all duration-300 rounded-xl flex items-center gap-3 text-[10px] font-black uppercase tracking-widest">
-                <span v-if="mode === 'mobile'"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
-                <span v-else><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg></span>
+                :class="previewMode === mode ? 'bg-white text-slate-950 shadow-[0_10px_30px_rgba(255,255,255,0.2)] scale-105' : 'text-white/40 hover:text-white/60'" 
+                class="px-8 py-3 transition-all duration-500 rounded-[1.25rem] flex items-center gap-3 text-[10px] font-black uppercase tracking-widest">
+                <span v-if="mode === 'mobile'"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
+                <span v-else><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg></span>
                 {{ mode }}
               </button>
             </div>
           </div>
 
-          <div class="flex items-center gap-4">
-            <!-- Save Shortcut -->
-            <button @click="save" class="px-6 py-3 bg-[#05b0ac] text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:scale-105 transition-transform flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+          <div class="flex items-center gap-6">
+            <button @click="save" class="px-10 py-4 bg-[#05b0ac] text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-[0_15px_40px_rgba(5,176,172,0.3)] hover:shadow-[0_20px_50px_rgba(5,176,172,0.5)] hover:scale-105 active:scale-95 transition-all flex items-center gap-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
               Apply Changes
             </button>
-            <button @click="showFullPreview = false" class="w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all border border-white/10 group">
-              <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button @click="showFullPreview = false" class="w-14 h-14 rounded-full bg-white/5 text-white flex items-center justify-center hover:bg-white/10 transition-all border border-white/10 group shadow-2xl">
+              <svg class="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
         </div>
 
-        <!-- Modal Content Area -->
-        <div class="flex-1 flex gap-12 p-12 overflow-hidden items-center justify-center relative">
-          <!-- Background Decoration -->
-          <div class="absolute inset-0 z-0 pointer-events-none opacity-20 overflow-hidden">
-            <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-[#05b0ac] rounded-full blur-[150px]"></div>
-            <div class="absolute -bottom-40 -right-40 w-[600px] h-[600px] bg-indigo-500 rounded-full blur-[150px]"></div>
+        <!-- Studio Workbench -->
+        <div class="flex-1 flex flex-col gap-12 p-8 lg:p-12 overflow-hidden items-center justify-center relative bg-[url('https://grainy-gradients.vercel.app/noise.svg')] bg-repeat opacity-[0.98]">
+          <!-- Layered Atmospheric Decoration -->
+          <div class="absolute inset-0 z-0 pointer-events-none opacity-40">
+            <div class="absolute -top-40 -left-40 w-[800px] h-[800px] bg-[#05b0ac]/20 rounded-full blur-[180px] animate-pulse"></div>
+            <div class="absolute -bottom-40 -right-40 w-[800px] h-[800px] bg-indigo-500/20 rounded-full blur-[180px] delay-1000"></div>
           </div>
 
-          <!-- Realistic Perspective Frame -->
-          <div class="relative z-10 transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
-            :class="previewMode === 'mobile' ? 'w-full max-w-[380px]' : 'w-full max-w-6xl'"
-             :style="previewMode === 'mobile' ? { perspective: '1000px' } : {}">
+          <!-- The Real-Pro Device Stage -->
+          <div class="relative z-10 transition-all duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] flex items-center justify-center w-full h-full max-h-[75vh]"
+            :class="previewMode === 'mobile' ? 'max-w-[420px]' : 'max-w-[85vw]'">
             
-            <!-- Real Device Contours -->
-            <div class="relative bg-slate-900 rounded-[4rem] border-[12px] border-slate-950 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)] overflow-hidden transition-all duration-500"
-              :class="previewMode === 'mobile' ? 'h-[80vh]' : 'h-[75vh] w-full'"
-              :style="previewMode === 'mobile' ? { transform: 'rotateY(5deg) scale(1.02)' } : {}">
+            <!-- Professional Mockup Container -->
+            <div class="relative bg-[#020617] rounded-[3.5rem] lg:rounded-[4.5rem] border-[10px] lg:border-[14px] border-slate-950 shadow-[0_60px_120px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.08)] overflow-hidden transition-all duration-700 hover:shadow-[0_80px_150px_-20px_rgba(0,0,0,1)] flex flex-col w-full h-full"
+              :style="{ aspectRatio: previewMode === 'mobile' ? '393 / 852' : 'auto' }">
               
-              <!-- Desktop Specific Browser Bar -->
-              <div v-if="previewMode === 'desktop'" class="h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 gap-2">
-                <div class="flex gap-1.5">
-                  <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
-                  <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
-                  <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+              <!-- Desktop Browser Chrome Overlay -->
+              <div v-if="previewMode === 'desktop'" class="h-10 lg:h-14 bg-slate-900 border-b border-white/5 flex items-center px-4 lg:px-6 gap-4 lg:gap-6 relative z-50 shrink-0">
+                <div class="flex gap-2">
+                  <div class="w-2.5 lg:w-3 h-2.5 lg:h-3 rounded-full bg-[#ff5f56]"></div>
+                  <div class="w-2.5 lg:w-3 h-2.5 lg:h-3 rounded-full bg-[#ffbd2e]"></div>
+                  <div class="w-2.5 lg:w-3 h-2.5 lg:h-3 rounded-full bg-[#27c93f]"></div>
                 </div>
-                <div class="flex-1 max-w-md mx-auto h-6 bg-slate-900/50 rounded-md text-[8px] text-slate-500 flex items-center px-3 tracking-widest uppercase">
-                  https://{{ slug }}.dzqr.com/menu
+                <!-- URL Bar -->
+                <div class="flex-1 max-w-xl mx-auto h-6 lg:h-8 bg-black/40 rounded-lg lg:rounded-xl border border-white/5 flex items-center px-4 gap-2 lg:gap-3">
+                  <svg class="w-3 h-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                  <span class="text-[8px] lg:text-[9px] font-bold text-slate-500 tracking-[0.1em] uppercase overflow-hidden whitespace-nowrap">https://{{ slug || 'restaurant' }}.dzqr.me/menu</span>
                 </div>
               </div>
 
-              <!-- Mobile Specific Notch/Dynamic Island -->
-               <div v-if="previewMode === 'mobile'" class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-slate-950 rounded-b-2xl z-50 flex items-center justify-center">
-                  <div class="w-10 h-1 bg-slate-800 rounded-full"></div>
+              <!-- Mobile Dynamic Island -->
+               <div v-if="previewMode === 'mobile'" class="absolute top-2 left-1/2 -translate-x-1/2 w-32 h-7 lg:w-36 lg:h-8 bg-black rounded-[1rem] lg:rounded-[1.25rem] z-[100] flex items-center justify-between px-4 lg:px-6 border border-white/5 shadow-2xl group/island transition-all duration-500">
+                  <div class="w-1.5 h-1.5 rounded-full bg-[#05b0ac]"></div>
+                  <div class="flex gap-1.5">
+                     <div class="w-1 h-1 rounded-full bg-white/20"></div>
+                     <div class="w-3 h-1 bg-white/10 rounded-full"></div>
+                  </div>
                </div>
 
-              <!-- Actual Menu Content Injection -->
-              <div class="h-full overflow-y-auto no-scrollbar bg-white" :style="previewSettings">
-                  <!-- The Header with dynamic height and branding -->
-                  <div class="p-12 pb-20 relative overflow-hidden flex flex-col justify-end min-h-[250px] transition-all duration-700"
+              <!-- Main Content Injection -->
+              <div class="flex-1 overflow-y-auto custom-scrollbar bg-white" :style="previewSettings">
+                  <!-- Premium Custom Header -->
+                  <div class="p-8 lg:p-16 pb-12 lg:pb-24 relative overflow-hidden flex flex-col justify-end min-h-[250px] lg:min-h-[350px] transition-all duration-1000 group/header"
                     :class="[form.header_align === 'center' ? 'text-center items-center' : 'text-left items-start']"
-                    :style="{ 
-                      background: form.primary_color, 
-                      color: getContrast(form.primary_color),
-                      boxShadow: 'inset 0 -100px 100px -50px rgba(0,0,0,0.1)'
-                    }">
-                      <!-- Background Banner -->
+                    :style="{ background: form.primary_color, color: getContrast(form.primary_color) }">
                       <div v-if="form.show_banner" class="absolute inset-0 z-0">
-                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
-                         <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop" 
-                           class="w-full h-full object-cover opacity-80 scale-105 group-hover:scale-110 transition-transform duration-[20s]" />
+                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 transition-opacity duration-1000 group-hover/header:opacity-80"></div>
+                         <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=2074&auto=format&fit=crop" 
+                           class="w-full h-full object-cover opacity-90 scale-100 group-hover/header:scale-110 transition-transform duration-[30s]" />
                       </div>
-
-                      <!-- Glass overlay -->
-                      <div v-if="form.glass_effect" class="absolute inset-0 bg-white/10 backdrop-blur-xl border-b border-white/20 z-10"></div>
-                      
-                      <div class="relative z-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
-                         <div class="w-24 h-24 rounded-[2.5rem] bg-white/10 backdrop-blur-2xl border border-white/20 shadow-2xl flex items-center justify-center p-4 mb-6 hover:scale-105 transition-transform"
+                      <div v-if="form.glass_effect" class="absolute inset-0 z-10 bg-white/10 backdrop-blur-2xl border-b border-white/10"></div>
+                      <div class="relative z-20 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+                        <div class="w-20 h-20 lg:w-32 lg:h-32 rounded-[2.5rem] lg:rounded-[3.5rem] bg-white/20 backdrop-blur-3xl border border-white/20 shadow-2xl flex items-center justify-center p-4 lg:p-6 mb-6 lg:mb-10 overflow-hidden"
                            :class="{'mx-auto': form.header_align === 'center'}">
-                           <img src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/icon_luxury_gold_logo_1774700005014.png" 
-                             class="w-full h-full object-contain filter drop-shadow-lg" />
+                           <img v-if="themeMockData.logo" :src="getAssetUrl(themeMockData.logo)" class="w-full h-full object-contain" />
+                           <span v-else class="text-4xl">🥗</span>
                          </div>
-                         <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-2 leading-none" :style="{ fontFamily: form.font_heading }">Gourmet Haven</h1>
-                         <p class="text-[11px] font-black uppercase tracking-[0.4em] opacity-70" :style="{ fontFamily: form.font_body }">Fine Dining & Crafted Flavors</p>
+                         <h1 class="text-3xl lg:text-5xl font-black tracking-tighter mb-2 lg:mb-4 leading-none" :style="{ fontFamily: form.font_heading }">{{ themeMockData.name }}</h1>
+                         <p class="text-[10px] lg:text-[12px] font-black uppercase tracking-[0.4em] opacity-80" :style="{ fontFamily: form.font_body }">Haute Cuisine</p>
                       </div>
                   </div>
 
-                  <!-- Content Area with Layered Design -->
-                   <div class="px-8 py-12 -mt-10 bg-white rounded-t-[4rem] relative z-20 shadow-[0_-30px_60px_-15px_rgba(0,0,0,0.1)] min-h-screen">
-                      <!-- Category Nav Mockup -->
-                      <div class="flex gap-8 mb-12 overflow-x-auto no-scrollbar scroll-smooth pb-4 border-b border-slate-50">
-                        <div v-for="cat in ['Starters', 'Signatures', 'Sides', 'Desserts', 'Wines']" :key="cat" 
-                          class="whitespace-nowrap pb-4 text-[11px] font-black uppercase tracking-[0.2em] relative group cursor-pointer"
-                          :class="cat === 'Signatures' ? 'text-[#05b0ac]' : 'text-slate-300 hover:text-slate-500'">
+                  <!-- Unified Content Flow -->
+                   <div class="px-6 lg:px-10 py-10 lg:py-16 -mt-10 bg-white rounded-t-[3.5rem] lg:rounded-t-[5rem] relative z-30 shadow-[0_-30px_60px_-15px_rgba(0,0,0,0.1)] min-h-screen">
+                      <div class="flex gap-6 lg:gap-10 mb-10 lg:mb-16 overflow-x-auto no-scrollbar scroll-smooth pb-4 border-b border-slate-50 sticky top-0 bg-white/80 backdrop-blur-xl z-10">
+                        <div v-for="(cat, idx) in ['Starters', 'Signatures', 'Garden', 'Sommelier', 'Patisserie']" :key="cat" 
+                          class="whitespace-nowrap pb-4 text-[10px] lg:text-[12px] font-black uppercase tracking-[0.2em] relative group cursor-pointer transition-all"
+                          :class="idx === 1 ? 'text-[#05b0ac]' : 'text-slate-300 hover:text-slate-500'">
                           {{ cat }}
-                          <div v-if="cat === 'Signatures'" class="absolute bottom-0 left-0 w-full h-1 bg-[#05b0ac] rounded-full"></div>
+                          <div v-if="idx === 1" class="absolute bottom-0 left-0 w-full h-1 bg-[#05b0ac] rounded-full"></div>
                         </div>
                       </div>
 
-                      <!-- Menu Items Grid -->
-                      <div class="grid gap-8" :class="[
+                      <div class="grid gap-6 lg:gap-10" :class="[
                         previewMode === 'mobile' ? (form.item_style === 'grid' ? 'grid-cols-2 gap-4' : 'grid-cols-1') : 
                         (form.item_style === 'grid' ? 'grid-cols-3 gap-8' : 'grid-cols-2')
                       ]">
-                        <div v-for="i in 6" :key="i" class="flex flex-col gap-5 p-5 transition-all duration-500 hover:translate-y-[-4px]"
-                          :style="{ 
-                            background: form.card_bg, 
-                            borderRadius: (form.border_radius || 24) + 'px', 
-                            border: '1px solid ' + form.accent_color + '10',
-                            boxShadow: '0 20px 40px -10px rgba(0,0,0,0.03)'
-                          }">
-                          <div v-if="form.show_images" class="aspect-square bg-slate-50 rounded-[1.8rem] overflow-hidden relative group/img">
-                             <div class="absolute inset-0 bg-black/5 group-hover/img:bg-transparent transition-colors z-10"></div>
-                             <img :src="mockImages[i-1]" class="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110" />
+                        <div v-for="(item, i) in themeMockData.items" :key="i" class="group/card flex flex-col gap-4 lg:gap-6 p-4 lg:p-6 transition-all duration-700"
+                          :style="{ background: form.card_bg, borderRadius: (form.border_radius || 24) + 'px', border: '1px solid ' + form.accent_color + '10' }">
+                          <div v-if="form.show_images" class="aspect-square bg-slate-50 rounded-[1.8rem] lg:rounded-[2.5rem] overflow-hidden relative shadow-inner">
+                             <img :src="getAssetUrl(item.img)" class="w-full h-full object-cover transition-transform duration-1000 group-hover/card:scale-110" />
                           </div>
-                          
                           <div class="flex-1">
-                            <h4 class="text-lg font-black text-slate-900 mb-1" :style="{ fontFamily: form.font_heading }">
-                              {{ i % 2 === 0 ? 'Black Truffle Pasta' : 'Atlantic Sea Bream' }}
-                            </h4>
-                            <p class="text-xs font-bold text-slate-400 mb-4 line-clamp-2 leading-relaxed" :style="{ fontFamily: form.font_body }">
-                               Hand-harvested ingredients prepared with a contemporary vision.
-                            </p>
-                            <div class="flex items-center justify-between">
-                               <span class="text-lg font-black tracking-tight" :style="{ color: form.accent_color }">$32.00</span>
-                               <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-lg transition-transform active:scale-90"
-                                 :style="{ background: form.accent_color }">+</div>
-                            </div>
+                             <h4 class="text-base lg:text-xl font-black text-slate-900 mb-1" :style="{ fontFamily: form.font_heading }">{{ item.name }}</h4>
+                             <p class="text-[10px] lg:text-xs font-bold text-slate-400 mb-4 line-clamp-2" :style="{ fontFamily: form.font_body }">Sensory journey through crafted flavors.</p>
+                             <div class="flex items-center justify-between">
+                                <span class="text-sm lg:text-lg font-black tracking-tight" :style="{ color: form.accent_color }">$32.00</span>
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-lg active:scale-90" :style="{ background: form.accent_color }">+</div>
+                             </div>
                           </div>
                         </div>
                       </div>
                    </div>
               </div>
-
-              <!-- Device Navigation Indicator -->
-              <div v-if="previewMode === 'mobile'" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-slate-200/50 rounded-full z-50"></div>
             </div>
           </div>
 
-          <!-- Creative Design Analysis Panel (Floating) -->
-          <div class="absolute bottom-12 right-12 z-20 w-80 animate-in fade-in slide-in-from-right-8 duration-700 delay-500">
-             <div class="bg-white/10 backdrop-blur-3xl border border-white/20 p-8 rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.4)]">
-                <div class="flex items-center gap-3 mb-8">
-                   <div class="w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.6)] animate-pulse"></div>
-                   <h4 class="text-[10px] font-black text-white uppercase tracking-[0.3em]">Design Intelligence</h4>
+          <!-- Modern Bottom-Floating Design Intelligence HUD -->
+          <div class="absolute bottom-6 lg:bottom-10 left-1/2 -translate-x-1/2 z-[150] w-[90%] max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
+             <div class="bg-slate-950/80 backdrop-blur-3xl border border-white/10 p-5 lg:px-12 lg:py-6 rounded-full shadow-[0_30px_100px_rgba(0,0,0,0.8)] flex items-center justify-between gap-8 lg:gap-12">
+                <!-- Harmony Segment -->
+                <div class="flex items-center gap-4 lg:gap-8 flex-1">
+                   <div class="flex flex-col">
+                      <span class="text-[7px] lg:text-[8px] font-black text-white/30 uppercase tracking-[0.3em] mb-1">UX Score</span>
+                      <span class="text-xs lg:text-sm font-black" :class="accessibilityScore > 75 ? 'text-emerald-400' : 'text-amber-400'">{{ accessibilityScore }}%</span>
+                   </div>
+                   <div class="flex-1 h-1 lg:h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                      <div class="h-full transition-all duration-1000 ease-out" :class="accessibilityScore > 75 ? 'bg-emerald-400' : 'bg-amber-400'" :style="{ width: accessibilityScore + '%' }"></div>
+                   </div>
                 </div>
 
-                <div class="space-y-6">
-                   <!-- Accessibility Score -->
-                   <div class="p-5 bg-white/5 rounded-2xl border border-white/5">
-                      <div class="flex justify-between items-center mb-3">
-                         <span class="text-[9px] font-bold text-white/50 uppercase">Contrast Accessibility</span>
-                         <span class="text-[10px] font-black" :class="accessibilityScore > 70 ? 'text-emerald-400' : 'text-amber-400'">
-                           {{ accessibilityScore > 70 ? 'AA PASS' : 'IMPROVE' }}
-                         </span>
-                      </div>
-                      <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                         <div class="h-full transition-all duration-1000" 
-                           :class="accessibilityScore > 70 ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]' : 'bg-amber-400'"
-                           :style="{ width: accessibilityScore + '%' }"></div>
-                      </div>
+                <!-- Palette Segment (Desktop Only) -->
+                <div class="hidden md:flex items-center gap-6 border-x border-white/5 px-10">
+                   <div class="flex gap-2.5">
+                      <div class="w-4 h-4 rounded-full border border-white/10 shadow-lg" :style="{ background: form.primary_color }"></div>
+                      <div class="w-4 h-4 rounded-full border border-white/10 shadow-lg" :style="{ background: form.accent_color }"></div>
+                      <div class="w-4 h-4 rounded-full border border-white/10 shadow-lg" :style="{ background: form.card_bg }"></div>
                    </div>
+                   <span class="text-[8px] font-black text-white/20 uppercase tracking-[0.2em] pointer-events-none">Harmony Panel</span>
+                </div>
 
-                   <!-- Color Harmony -->
-                   <div class="p-5 bg-white/5 rounded-2xl border border-white/5">
-                      <div class="flex justify-between items-center mb-4">
-                         <span class="text-[9px] font-bold text-white/50 uppercase">Balance Analysis</span>
-                      </div>
-                      <div class="flex gap-2">
-                         <div class="flex-1 h-3 rounded-md transition-all duration-500" :style="{ background: form.primary_color }"></div>
-                         <div class="flex-1 h-3 rounded-md transition-all duration-500" :style="{ background: form.accent_color }"></div>
-                         <div class="flex-1 h-3 rounded-md transition-all duration-500" :style="{ background: form.card_bg }"></div>
-                      </div>
-                      <p class="mt-4 text-[8px] font-bold text-white/40 leading-relaxed uppercase">
-                         {{ accessibilityScore > 85 ? 'The current palette is exceptionally harmonious.' : 'Consider increasing accent contrast for better legibility.' }}
-                      </p>
-                   </div>
-                   
-                   <p class="text-center text-[8px] font-black text-white/30 uppercase tracking-[0.2em] pt-4">Deep UX Audit Ready</p>
+                <!-- Branding Segment -->
+                <div class="flex items-center gap-3 shrink-0">
+                   <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.8)] animate-pulse"></div>
+                   <span class="text-[8px] lg:text-[9px] font-black text-white/60 uppercase tracking-[0.4em] whitespace-nowrap">DZQR Studio AI</span>
                 </div>
              </div>
           </div>
@@ -589,7 +579,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter, useI18n, useTheme, useApi, useHead } from '#imports'
+import { useRoute, useRouter, useI18n, useTheme, useApi, useHead, useRuntimeConfig } from '#imports'
 
 definePageMeta({ layout: 'admin', middleware: ['auth'] })
 
@@ -598,8 +588,16 @@ const router = useRouter()
 const { t } = useI18n()
 const slug = route.params.slug as string
 const api = useApi()
+const config = useRuntimeConfig()
 const restaurantId = computed(() => route.query.restaurantId as string | undefined)
 const restaurantName = ref('')
+
+function getAssetUrl(path: string) {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  const base = config.public.apiBase.replace(/\/api\/?$/, '')
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`
+}
 
 useHead({ title: `${t('admin.design_studio.title')}: ${slug} — DZQR` })
 
@@ -660,7 +658,8 @@ const form = ref<any>({
   header_align: 'left',
   show_banner: false,
   nav_style: 'pills',
-  sticky_nav: true
+  sticky_nav: true,
+  tagline: { ar: '', en: '', fr: '' }
 })
 
 const colorFields = {
@@ -670,14 +669,74 @@ const colorFields = {
   card_bg: 'admin.design_studio.color_card_bg'
 }
 
-const mockImages = [
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_burger_luxury_1774699902722.png',
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_pasta_luxury_1774699924045.png',
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_pizza_luxury_1774699939133.png',
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_sushi_luxury_1774699952817.png',
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_steak_luxury_1774699968517.png',
-  'file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/food_salad_luxury_1774699984515.png'
-]
+const themeMockData = computed(() => {
+  const data: Record<string, any> = {
+    'traditional': {
+      name: 'Al-Andalus Cuisine',
+      logo: '/storage/seeders/trad_logo.webp',
+      items: [
+        { name: 'Couscous Royal', icon: '🍲', img: '/storage/seeders/couscous.webp' },
+        { name: 'Moroccan Tea', icon: '🫖', img: '/storage/seeders/mint_tea.webp' }
+      ]
+    },
+    'fast-food': {
+      name: 'Burgers Express',
+      logo: '/storage/seeders/fast_logo.webp',
+      items: [
+        { name: 'Double Cheese Beast', icon: '🍔', img: '/storage/seeders/burger.webp' },
+        { name: 'Spicy Wings', icon: '🍗', img: '/storage/seeders/wings.webp' }
+      ]
+    },
+    'fine-dining': {
+      name: 'Le Gourmet',
+      logo: '/storage/seeders/fine_logo.webp',
+      items: [
+        { name: 'Wagyu Beef Filet', icon: '🥩', img: '/storage/seeders/steak.webp' },
+        { name: 'Lava Chocolate', icon: '🍰', img: '/storage/seeders/dessert.webp' }
+      ]
+    },
+    'cafe-bakery': {
+      name: 'Digital Hub Cafe',
+      logo: '/storage/seeders/cafe_logo.webp',
+      items: [
+        { name: 'Signature Latte', icon: '☕', img: '/storage/seeders/latte_item.webp' },
+        { name: 'Fresh Croissant', icon: '🥐', img: '/storage/seeders/croissant_item.webp' }
+      ]
+    },
+    'pizzeria': {
+      name: 'Authentic Pizza',
+      logo: '/storage/seeders/pizza_logo.webp',
+      items: [
+        { name: 'Classic Margherita', icon: '🍕', img: '/storage/seeders/pizza_menu_1.webp' },
+        { name: 'Garlic Bread', icon: '🥖', img: '/storage/seeders/pizza_menu_2.webp' }
+      ]
+    },
+    'seafood-sushi': {
+      name: 'Neon Sushi Bar',
+      logo: '/storage/seeders/sushi_logo.webp',
+      items: [
+        { name: 'Dragon Roll', icon: '🍣', img: '/storage/seeders/dragon_roll_item.webp' },
+        { name: 'Salmon Nigiri', icon: '🍚', img: '/storage/seeders/sushi_platter_item.webp' }
+      ]
+    }
+  }
+  return data[slug] || { name: 'Maison Gourmet', logo: null, items: [] }
+})
+
+const mockImages = computed(() => {
+  const themeData = themeMockData.value
+  if (themeData.items && themeData.items.length > 0) {
+    return themeData.items.map((item: any) => item.img)
+  }
+  return [
+    'https://images.unsplash.com/photo-1567620905732-2d1ec7bb7445?q=80&w=1380&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1473093226795-af9932fe5856?q=80&w=2094&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=2070&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=2080&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1600891964092-4316c288032e?q=80&w=2070&auto=format&fit=crop'
+  ]
+})
 
 const previewSettings = computed(() => ({
   '--primary-color': form.value.primary_color,
@@ -724,6 +783,25 @@ const accessibilityScore = computed(() => {
 
 function resetPreview() {
   loadThemeData()
+}
+
+// Fetch theme settings from API
+const loadThemeSettings = async () => {
+    try {
+        const res = await api.get('/restaurant/theme-settings', {
+            params: { restaurant_id: restaurantId.value, theme: slug }
+        }) as any
+        
+        if (res.data && res.data.settings) {
+            // merge settings to ensure tagline object is present if old settings are missing it
+            const loaded = res.data.settings;
+            if (!loaded.tagline) loaded.tagline = { ar: '', en: '', fr: '' };
+            form.value = { ...form.value, ...loaded }
+            savedSettingsHtml.value = JSON.stringify(form.value)
+        }
+    } catch(e) {
+        console.warn('No custom settings found, using defaults')
+    }
 }
 
 async function save() {
@@ -775,36 +853,75 @@ function storeRestaurantInfo(res: any) {
 </script>
 
 <style scoped>
-.aspect-\[9\/16\] {
-  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
 .modal-enter-active, .modal-leave-active {
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-enter-from, .modal-leave-to {
   opacity: 0;
-  transform: scale(1.02) translateY(10px);
+  backdrop-filter: blur(0px);
+  transform: scale(1.05);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-slate-200 rounded-full;
+  background: rgba(0,0,0,0.05);
+  border-radius: 100px;
+}
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.1);
 }
 
+/* Glassmorphism range slider */
+input[type=range] {
+  -webkit-appearance: none;
+  background: transparent;
+}
 input[type=range]::-webkit-slider-runnable-track {
-  @apply bg-slate-200;
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  background: rgba(0,0,0,0.05);
+  border-radius: 100px;
+  border: none;
 }
 input[type=range]::-webkit-slider-thumb {
-  @apply bg-[#05b0ac] border-2 border-white shadow-xl;
   height: 24px;
   width: 24px;
   border-radius: 50%;
-  margin-top: -8px;
+  background: #05b0ac;
+  cursor: pointer;
+  -webkit-appearance: none;
+  margin-top: -9px;
+  border: 4px solid white;
+  box-shadow: 0 10px 25px rgba(5,176,172,0.3);
+  transition: all 0.3s ease;
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+  box-shadow: 0 15px 35px rgba(5,176,172,0.4);
+}
+
+/* Animation for the floating HUD */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.group\/hud {
+  animation: float 6s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>

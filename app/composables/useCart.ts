@@ -5,6 +5,7 @@ interface CartItem {
     name: string
     price: string | number
     quantity: number
+    image_path?: string
     note?: string
 }
 
@@ -29,6 +30,7 @@ export const useCart = () => {
                 id: item.id,
                 name: item.name,
                 price: item.price,
+                image_path: item.image_path,
                 quantity: 1
             })
         }

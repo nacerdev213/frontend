@@ -15,9 +15,17 @@
             <CategoryNav v-if="menuType === 'digital'" :categories="menuData" :isVisible="showStickyNav" :settings="themeSettings" />
 
             <div v-if="restaurantData" :style="rootStyles">
-                <component 
-                    :is="menuType === 'image' ? 'ImageFlipbookTemplate' : (isDynamic ? 'DynamicThemeLoader' : themeComponent)"
-                    :images="imageData"
+                <!-- Case 1: Image Menu (Flipbook) -->
+                <ImageFlipbookTemplate 
+                    v-if="menuType === 'image'"
+                    :images="imageData" 
+                    :restaurant="restaurantData"
+                    :settings="themeSettings"
+                />
+
+                <!-- Case 2: Digital Menu (Dynamic or Traditional) -->
+                <component v-else
+                    :is="isDynamic ? 'DynamicThemeLoader' : themeComponent"
                     :restaurant="restaurantData"
                     :menu="menuData"
                     :settings="themeSettings"
@@ -99,22 +107,28 @@
                         <div class="max-h-[45vh] overflow-y-auto mb-10 pe-2 no-scrollbar">
                             <div v-for="item in items" :key="item.id"
                                 class="flex items-center gap-4 py-8 border-b border-slate-50 last:border-0">
+                                <!-- Item Image Thumbnail -->
+                                <div class="w-16 h-16 shrink-0 rounded-2xl bg-slate-50 overflow-hidden border border-slate-100/50">
+                                    <img v-if="item.image_path_sm || item.image_path" :src="item.image_path_sm || item.image_path" class="w-full h-full object-cover" />
+                                    <div v-else class="w-full h-full flex items-center justify-center text-xl opacity-20">🍽️</div>
+                                </div>
+
                                 <div class="flex-1 min-w-0">
                                     <h4 class="font-black text-slate-900 text-lg mb-1 leading-tight">{{ t_attr(item.name) }}</h4>
                                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">${{ item.price }} {{ $t('per_item') }}</p>
                                 </div>
-                                <div class="flex items-center gap-4 shrink-0">
-                                    <div class="flex items-center gap-2.5 bg-slate-50 p-1 rounded-2xl border border-slate-100">
-                                        <button @click="removeFromCart(item.id)"
-                                            class="w-8 h-8 flex items-center justify-center bg-white shadow-sm rounded-[0.7rem] transition-all hover:bg-red-50 hover:text-red-500 text-base font-black">-</button>
-                                        <span class="text-xs font-black w-7 text-center text-slate-900">{{ item.quantity }}</span>
-                                        <button @click="addToCart(item)"
-                                            class="w-8 h-8 flex items-center justify-center bg-white shadow-sm rounded-[0.7rem] transition-all hover:bg-emerald-50 hover:text-emerald-500 text-base font-black">+</button>
-                                    </div>
-                                    <div class="text-end min-w-[75px]">
-                                        <span class="text-lg font-black text-[#05b0ac] tracking-tight">
+                                <div class="flex flex-col items-end sm:flex-row sm:items-center gap-3 sm:gap-4 shrink-0">
+                                    <div class="text-end min-w-[75px] mb-1 sm:mb-0">
+                                        <span class="text-xl font-black text-[#05b0ac] tracking-tight drop-shadow-sm">
                                             ${{ (parseFloat(item.price) * item.quantity).toFixed(2) }}
                                         </span>
+                                    </div>
+                                    <div class="flex items-center gap-2 bg-slate-50 p-1 rounded-2xl border border-slate-100/50 shadow-sm scale-90 sm:scale-100 origin-right">
+                                        <button @click="removeFromCart(item.id)"
+                                            class="w-8 h-8 flex items-center justify-center bg-white shadow-sm rounded-[0.7rem] transition-all hover:bg-red-50 hover:text-red-500 text-base font-black">-</button>
+                                        <span class="text-xs font-black w-6 text-center text-slate-900">{{ item.quantity }}</span>
+                                        <button @click="addToCart(item)"
+                                            class="w-8 h-8 flex items-center justify-center bg-white shadow-sm rounded-[0.7rem] transition-all hover:bg-emerald-50 hover:text-emerald-500 text-base font-black">+</button>
                                     </div>
                                 </div>
                             </div>
@@ -371,8 +385,8 @@ onMounted(() => {
 
 onUnmounted(() => {
     try {
-        window.removeEventListener('pointermove', actionsMoveHandler)
-        window.removeEventListener('pointerup', actionsUpHandler)
+        if (actionsMoveHandler) window.removeEventListener('pointermove', actionsMoveHandler)
+        if (actionsUpHandler) window.removeEventListener('pointerup', actionsUpHandler)
     } catch (e) {}
 })
 
