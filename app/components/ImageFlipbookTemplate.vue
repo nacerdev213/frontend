@@ -31,12 +31,11 @@
                 @slideChange="onSlideChange"
             >
                 <swiper-slide v-for="(img, index) in images" :key="index" class="rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.8)] border border-white/5">
-                    <div class="relative w-full h-full group">
-                        <img :src="img.image_path" :alt="img.description" 
-                            class="w-full h-auto min-h-[60vh] object-cover" 
-                            @click="openLightbox(index)" />
-                        
-                        <div v-if="img.description" 
+                    <div class="relative w-full h-full group cursor-pointer" @click="openViewer(index)">
+                        <img :src="img.image_path" :alt="img.description"
+                            class="w-full h-auto min-h-[60vh] object-cover" />
+
+                        <div v-if="img.description"
                             class="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black via-black/80 to-transparent pt-20">
                             <p class="text-white/80 font-medium text-sm leading-relaxed italic text-center">
                                 {{ img.description }}
@@ -63,23 +62,69 @@
             <span class="text-[10px] text-white uppercase font-black tracking-[0.2em]">Swipe to Turn Page</span>
         </div>
 
-        <!-- Lightbox Modal (Copied from previous version for convenience) -->
+        <!-- Image Viewer Modal with vue-cropper-next -->
         <Transition name="fade">
-            <div v-if="selectedIndex !== null" 
-                class="fixed inset-0 z-[200] bg-black/98 backdrop-blur-3xl flex items-center justify-center p-4 sm:p-10"
-                @click="closeLightbox"
+            <div v-if="viewerIndex !== null"
+                class="fixed inset-0 z-[200] bg-black/98 backdrop-blur-3xl flex flex-col items-center justify-center p-4 sm:p-10"
+                @click.self="closeViewer"
             >
-                <div class="relative max-w-5xl w-full h-full flex items-center justify-center pointer-events-none">
-                    <img :src="images[selectedIndex].image_path" 
-                        class="max-w-full max-h-full object-contain pointer-events-auto rounded-lg shadow-2xl animate-in zoom-in-75 duration-300" 
-                        @click.stop />
-                    
-                    <button @click="closeLightbox" 
-                        class="fixed top-8 right-8 w-14 h-14 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-all pointer-events-auto border border-white/10">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+                <div class="relative w-full max-w-6xl h-full flex flex-col items-center justify-center">
+                    <!-- Toolbar -->
+                    <div class="absolute top-0 inset-x-0 z-30 flex items-center justify-between p-4 pointer-events-none">
+                        <div class="flex items-center gap-2 pointer-events-auto">
+                            <button @click="zoomOut"
+                                class="w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/10"
+                                title="تصغير">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                </svg>
+                            </button>
+                            <span class="px-3 py-1 bg-white/5 text-white/70 text-xs font-bold rounded-lg backdrop-blur-md border border-white/10 min-w-[4rem] text-center">
+                                {{ Math.round(zoomLevel * 100) }}%
+                            </span>
+                            <button @click="zoomIn"
+                                class="w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/10"
+                                title="تكبير">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                            </button>
+                            <button @click="resetZoom"
+                                class="w-12 h-12 bg-white/10 hover:bg-white/20 text-white/60 rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/10 ml-2"
+                                title="إعادة تعيين">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 pointer-events-auto">
+                            <span class="text-white/40 text-xs font-bold tracking-widest uppercase hidden sm:block">
+                                {{ viewerIndex + 1 }} / {{ images.length }}
+                            </span>
+                            <button @click="closeViewer"
+                                class="w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/10 ml-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cropper Container -->
+                    <div class="w-full h-full flex items-center justify-center">
+                        <VueCropper
+                            ref="cropperRef"
+                            :src="currentImage?.image_path || ''"
+                            :options="cropperOptions"
+                        />
+                    </div>
+
+                    <!-- Bottom hint -->
+                    <div class="absolute bottom-4 inset-x-0 text-center pointer-events-none">
+                        <p class="text-white/20 text-[10px] font-bold uppercase tracking-widest">
+                            اسحب لتحريك · عجلة الفأرة للتكبير والتصغير
+                        </p>
+                    </div>
                 </div>
             </div>
         </Transition>
@@ -87,11 +132,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { EffectFlip, Pagination, Navigation } from 'swiper/modules'
+import VueCropper from 'vue-cropper-next'
 
-// Swiper Styles
 import 'swiper/css'
 import 'swiper/css/effect-flip'
 import 'swiper/css/pagination'
@@ -103,20 +148,66 @@ const props = defineProps<{
 
 const modules = [EffectFlip, Pagination, Navigation]
 const currentIndex = ref(0)
-const selectedIndex = ref<number | null>(null)
+const viewerIndex = ref<number | null>(null)
+const cropperRef = ref<any>(null)
+const zoomLevel = ref(1)
+
+const currentImage = computed(() => {
+    if (viewerIndex.value === null) return null
+    return props.images[viewerIndex.value] || null
+})
+
+const cropperOptions = {
+    viewMode: 1,
+    dragMode: 'move' as const,
+    autoCrop: false,
+    movable: true,
+    zoomable: true,
+    zoomOnWheel: true,
+    rotatable: false,
+    scalable: false,
+    minCropBoxWidth: 0,
+    minContainerWidth: 100,
+    minContainerHeight: 100,
+    background: false,
+    center: false,
+}
 
 const onSlideChange = (swiper: any) => {
     currentIndex.value = swiper.activeIndex
 }
 
-const openLightbox = (index: number) => {
-    selectedIndex.value = index
+const openViewer = (index: number) => {
+    viewerIndex.value = index
+    zoomLevel.value = 1
     document.body.style.overflow = 'hidden'
 }
 
-const closeLightbox = () => {
-    selectedIndex.value = null
+const closeViewer = () => {
+    viewerIndex.value = null
     document.body.style.overflow = 'auto'
+}
+
+const zoomIn = () => {
+    const cropper = cropperRef.value?.cropper
+    if (cropper) {
+        cropper.zoom(0.1)
+        zoomLevel.value = Math.min(zoomLevel.value + 0.1, 5)
+    }
+}
+
+const zoomOut = () => {
+    const cropper = cropperRef.value?.cropper
+    if (cropper) {
+        cropper.zoom(-0.1)
+        zoomLevel.value = Math.max(zoomLevel.value - 0.1, 0.1)
+    }
+}
+
+const resetZoom = () => {
+    const cropper = cropperRef.value?.cropper
+    if (cropper) cropper.reset()
+    zoomLevel.value = 1
 }
 </script>
 
@@ -159,5 +250,15 @@ const closeLightbox = () => {
 }
 .fade-enter-from, .fade-leave-to {
     opacity: 0;
+}
+
+/* VueCropper overrides for full-screen viewer */
+.vue-cropper {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.vue-cropper img {
+    max-width: none !important;
 }
 </style>

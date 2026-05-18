@@ -18,7 +18,8 @@ interface Restaurant {
     cover_image: string | null
     theme_id: number
     style_settings: Record<string, any>
-    menu_mode: 'image' | 'digital'
+    menu_type: 'image' | 'digital'
+    has_basic_pro: boolean
     is_active: boolean
 }
 

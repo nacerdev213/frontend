@@ -1,167 +1,145 @@
 <template>
   <div
-    class="cafe-cozy min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fffaf8_0%,#fff6f2_45%,#fefbf6_100%)] text-[#6d4c41] pb-24"
+    class="cafe-theme min-h-screen overflow-x-hidden pb-24"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
-    <header class="relative isolate overflow-hidden" :style="{ minHeight: settings?.show_banner ? '40vh' : 'auto' }">
-      <!-- Dynamic Banner -->
+    <!-- ═══════ HERO — Warm & Soft ═══════ -->
+    <header class="relative isolate overflow-hidden min-h-[50vh] flex items-end" :style="{ minHeight: settings?.show_banner ? '50vh' : 'auto' }">
       <div v-if="settings?.show_banner" class="absolute inset-0 z-0">
-          <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-[#fffaf8]"></div>
-          <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80" 
-            class="w-full h-full object-cover opacity-70" alt="Banner" />
+        <div class="absolute inset-0 bg-cover bg-center" :style="{ backgroundImage: coverStyle }"></div>
       </div>
       <div v-else>
-          <div class="absolute inset-0 bg-cover bg-center" :style="{ backgroundImage: coverStyle }"></div>
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,195,188,0.45),transparent_28%),radial-gradient(circle_at_right,rgba(183,228,199,0.35),transparent_25%)]"></div>
-          <div class="absolute inset-0 bg-gradient-to-b from-[#5b3e34]/28 via-[#5b3e34]/52 to-[#fffaf8]"></div>
+        <div class="absolute inset-0 bg-cover bg-center" :style="{ backgroundImage: coverStyle }"></div>
       </div>
-      <div class="absolute -bottom-24 left-1/2 h-56 w-[125%] -translate-x-1/2 rounded-[50%] bg-[#fffaf8]"></div>
-      <div class="absolute inset-0 opacity-[0.08] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+      
 
-      <div class="relative z-10 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28"
-        :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
-        <div class="mx-auto max-w-6xl">
-          <div class="inline-flex items-center gap-3 rounded-full border border-white/45 bg-[#4d342d]/34 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.35em] text-[#fff8f6] backdrop-blur-xl"
-            :class="settings?.header_align === 'center' ? 'mx-auto' : ''">
-            <span class="h-2 w-2 rounded-full bg-[#b7e4c7] shadow-[0_0_16px_rgba(183,228,199,0.8)]"></span>
-            {{ t_attr(settings?.tagline) || 'Freshly baked' }}
-          </div>
 
-          <div class="mt-10 flex flex-col transition-all duration-500" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start text-left text-start'">
-            <div class="relative mb-6">
-              <div class="absolute -inset-4 rounded-full bg-white/35 blur-xl"></div>
-              <div class="h-24 w-24 overflow-hidden rounded-full border-4 border-white/90 bg-white shadow-[0_20px_45px_rgba(109,76,65,0.18)] md:h-32 md:w-32">
+      <div class="relative z-10 w-full px-5 pb-20 md:px-10 md:pb-24"
+        :class="settings?.header_align === 'center' ? 'text-center' : 'text-start'">
+        <div class="mx-auto max-w-5xl">
+          <div class="flex flex-col" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start'">
+            <!-- Logo -->
+            <div class="cafe-logo relative mb-6">
+              <div class="absolute -inset-3 rounded-full bg-[#d4956a]/20 blur-2xl"></div>
+              <div class="relative h-24 w-24 md:h-28 md:w-28 overflow-hidden rounded-full border-4 border-white/90 bg-white shadow-[0_16px_40px_rgba(109,76,65,0.15)]">
                 <template v-if="restaurant?.logo">
-                  <img :src="restaurant.logo" alt="Restaurant logo" class="h-full w-full object-cover" />
+                  <img :src="restaurant.logo" alt="Logo" class="h-full w-full object-cover" />
                 </template>
-                <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/icon_luxury_gold_logo_1774700005014.png" 
-                  class="h-full w-full object-contain p-4" />
+                <span v-else class="flex h-full w-full items-center justify-center text-4xl">☕</span>
               </div>
             </div>
 
-            <h1 class="max-w-3xl text-4xl font-extrabold tracking-tight text-[#fffaf8] drop-shadow-[0_12px_28px_rgba(0,0,0,0.4)] md:text-6xl"
+
+            <h1 class="cafe-title max-w-3xl text-5xl md:text-7xl font-serif italic text-white drop-shadow-2xl leading-tight"
               :style="{ fontFamily: 'var(--font-heading)' }">
               {{ t_attr(restaurant?.name) || 'Cozy Corner' }}
             </h1>
-            <p class="mt-5 max-w-2xl rounded-[1.5rem] border border-white/35 bg-[#4d342d]/36 px-5 py-3 text-sm leading-7 text-[#fffaf8] backdrop-blur-xl shadow-[0_16px_35px_rgba(0,0,0,0.14)] md:text-lg">
-              {{ t_attr(restaurant?.description) || 'Warm pastries, gentle colors, and a soft premium feel from top to bottom.' }}
+            
+            <p v-if="t_attr(restaurant?.tagline) || t_attr(restaurant?.description)"
+              class="cafe-tagline mt-6 max-w-lg rounded-2xl bg-[#6f4e37]/40 backdrop-blur-md px-8 py-5 text-lg leading-relaxed text-white/95 shadow-2xl border border-white/20">
+              {{ t_attr(restaurant?.tagline) || t_attr(restaurant?.description) }}
             </p>
           </div>
-
         </div>
       </div>
     </header>
 
-    <main class="relative z-10 mx-auto -mt-10 max-w-6xl px-4 md:px-8">
-      <section class="mb-14 rounded-[2.4rem] border border-[#fbc3bc]/20 bg-white/85 p-6 shadow-[0_24px_60px_rgba(109,76,65,0.08)] backdrop-blur-2xl md:p-8">
-        <div class="mb-8 flex items-center justify-between gap-4">
-          <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.3em] text-[#b7e4c7]">House spotlight</div>
-            <h2 class="mt-2 text-2xl font-black text-[#6d4c41] md:text-3xl">Daily specials</h2>
+    <!-- ═══════ QUICK PICKS (Compact Slider to avoid duplication feel) ═══════ -->
+    <section v-if="featuredItems.length" class="mx-auto max-w-6xl px-4 md:px-8 -mt-10 mb-12 relative z-30">
+      <div class="flex gap-4 overflow-x-auto pb-4 no-scrollbar">
+        <article v-for="item in featuredItems" :key="'feat-'+item.id"
+          class="group shrink-0 flex flex-col items-center w-24 cursor-pointer"
+          @click="openPreview(item, item.category_name)">
+          <div class="h-20 w-20 rounded-full bg-white p-1 border-2 border-[#6f4e37]/20 group-hover:border-[#6f4e37] transition-all shadow-lg overflow-hidden mb-2">
+            <img v-if="resolveItemImage(item)" :src="resolveItemImage(item)" class="h-full w-full object-cover rounded-full" />
+            <div v-else class="h-full w-full flex items-center justify-center bg-[#faf3e0] rounded-full text-xl">☕</div>
           </div>
-          <div class="hidden rounded-full bg-[#fff3f0] px-4 py-2 text-xs font-bold uppercase tracking-[0.25em] text-[#f19b95] md:block">
-            Bakery picks
+          <span class="text-[10px] font-bold text-[#3d2b1f] text-center line-clamp-1 opacity-80">{{ t_attr(item.name) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═══════ MENU SECTIONS ═══════ -->
+    <main class="relative z-10 mx-auto max-w-5xl px-4 md:px-8">
+      <template v-for="(category, catIdx) in menu" :key="category.id">
+        <section :id="'category-' + category.id" class="mb-14 scroll-mt-28">
+          <!-- Category Header -->
+          <div class="cafe-cat mb-12 flex flex-col transition-all duration-500"
+            :class="settings?.header_align === 'center' ? 'items-center text-center' : 'items-start text-start'">
+            <h2 class="text-3xl md:text-5xl font-serif italic text-[#3d2b1f] tracking-tight" :style="{ fontFamily: 'var(--font-heading)' }">
+              {{ t_attr(category.name) }}
+            </h2>
+            <div class="mt-4 h-1.5 w-24 rounded-full bg-gradient-to-r from-[#6f4e37] to-transparent"></div>
           </div>
-        </div>
 
-        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          <article
-            v-for="item in featuredItems"
-            :key="item.id"
-            class="group rounded-[1.8rem] border border-[#f4dfdb] bg-[linear-gradient(180deg,#ffffff_0%,#fffaf8_100%)] p-4 shadow-[0_16px_30px_rgba(109,76,65,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_45px_rgba(109,76,65,0.12)]"
-          >
-            <div class="mb-4 h-40 overflow-hidden rounded-[1.4rem] bg-[#fff1ee]">
-              <template v-if="resolveItemImage(item)">
-                <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              </template>
-              <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/fallback_cafe_bakery_1774701004872.png" 
-                class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
-            </div>
-            <div class="flex items-start justify-between gap-3">
-              <h3 class="text-lg font-black text-[#6d4c41]">{{ t_attr(item.name) }}</h3>
-              <span class="rounded-full bg-[#b7e4c7]/20 px-3 py-1 text-sm font-black text-[#6d4c41]">${{ formatPrice(item.price) }}</span>
-            </div>
-            <p class="mt-2 line-clamp-2 text-sm leading-6 text-[#8d7268]">
-              {{ t_attr(item.description) || 'A gentle signature choice with a polished, inviting finish.' }}
-            </p>
-            <button
-              @click="$emit('addToCart', item)"
-              class="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white shadow-[0_12px_25px_rgba(251,195,188,0.35)] transition-all duration-300 hover:scale-105"
-              :style="{ backgroundColor: 'var(--color-primary)', borderRadius: 'var(--border-radius)', color: 'var(--text-on-primary)' }"
-            >
-              Add
-              <span class="text-base">+</span>
-            </button>
-          </article>
-        </div>
-      </section>
-
-      <section v-for="category in menu" :key="category.id" :id="'category-' + category.id" class="mb-12 scroll-mt-28">
-        <div class="mb-7 flex flex-col transition-all duration-500"
-          :class="settings?.header_align === 'center' ? 'items-center text-center' : 'items-start text-start text-left'">
-          <span class="rounded-full bg-[#fff1ee] px-4 py-2 text-[10px] font-black uppercase tracking-[0.35em] text-[#f19b95]">Selection</span>
-          <h2 class="mt-4 text-3xl font-black text-[#6d4c41]" :style="{ fontFamily: 'var(--font-heading)' }">{{ t_attr(category.name) }}</h2>
-          <div class="mt-4 h-1 w-16 rounded-full bg-[#b7e4c7]" :class="settings?.header_align === 'center' ? '' : 'ml-0 mr-0 rtl:mr-0 ltr:ml-0'"></div>
-        </div>
-
-        <div class="grid gap-6" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-2' : 'grid-cols-1'">
-          <article
-            v-for="item in category.items"
-            :key="item.id"
-            class="group flex flex-col gap-6 rounded-[2.5rem] border border-[#f3e3df] bg-white p-6 shadow-[0_14px_35px_rgba(109,76,65,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#fbc3bc]/35 hover:shadow-[0_24px_45px_rgba(109,76,65,0.09)]"
-            :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row'"
-          >
-            <!-- Image Area (Rule: Dedicated space, object-cover, rounded-lg) -->
-            <div v-if="settings?.show_images !== false" class="shrink-0 overflow-hidden rounded-2xl bg-[#fff1ee]"
-              :class="settings?.item_style === 'grid' ? 'h-48 w-full' : 'h-32 w-32'">
-              <template v-if="resolveItemImage(item)">
-                <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              </template>
-              <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/fallback_cafe_bakery_1774701004872.png" 
-                class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
-            </div>
-
-            <div class="flex flex-1 flex-col" :class="settings?.item_style === 'grid' && settings?.header_align === 'center' ? 'items-center text-center' : ''">
-              <div class="flex items-start justify-between gap-4 mb-2 w-full" :class="settings?.item_style === 'grid' && settings?.header_align === 'center' ? 'flex-col items-center' : ''">
-                <!-- Name (Rule: Most prominent, Large & Bold) -->
-                <h3 class="text-2xl font-black text-[#6d4c41] decoration-[#fbc3bc]/30 group-hover:decoration-[#fbc3bc] transition-all underline-offset-4 leading-tight"
-                  :style="{ fontFamily: 'var(--font-heading)' }">
-                  {{ t_attr(item.name) }}
-                </h3>
-                <!-- Price (Rule: Clear & Distinct) -->
-                <div class="shrink-0 px-3 py-1 bg-[#6d4c41]/5 rounded-lg text-lg font-black text-[#6d4c41] border border-[#6d4c41]/10"
-                  :style="{ color: 'var(--color-primary)', borderColor: 'var(--color-primary)33' }">
-                  ${{ formatPrice(item.price) }}
+          <!-- Items -->
+          <div class="grid gap-5" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'">
+            <article v-for="(item, itemIdx) in category.items" :key="item.id"
+              class="cafe-card reveal-item group flex flex-col gap-5 rounded-[2rem] bg-white border border-[#e8d5c4]/30 p-5 cursor-pointer"
+              :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row'"
+              :style="{ animationDelay: `${itemIdx * 100}ms` }"
+              @click="openPreview(item, category.name)">
+              
+              <!-- Image -->
+              <div v-if="settings?.show_images !== false" class="shrink-0 overflow-hidden rounded-2xl bg-[#fdf0e6] border-2 border-[#e8d5c4]/30 shadow-inner"
+                :class="settings?.item_style === 'grid' ? 'h-52 w-full' : 'h-32 w-32 md:h-40 md:w-40'">
+                <template v-if="resolveItemImage(item)">
+                  <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                </template>
+                <div v-else class="h-full w-full flex items-center justify-center">
+                  <span class="text-3xl opacity-10">☕</span>
                 </div>
               </div>
 
-              <!-- Description (Rule: Small & Greyed) -->
-              <p class="text-sm leading-relaxed text-[#8d7268]/70 line-clamp-2">
-                {{ t_attr(item.description) || 'Comforting, elegant and designed to feel warm on every screen.' }}
-              </p>
+              <!-- Content -->
+              <div class="flex flex-1 flex-col min-w-0" :class="settings?.item_style === 'grid' && settings?.header_align === 'center' ? 'items-center text-center' : ''">
+                <div class="flex items-start justify-between gap-3 mb-2 w-full" :class="settings?.item_style === 'grid' && settings?.header_align === 'center' ? 'flex-col items-center' : ''">
+                  <h3 class="text-2xl md:text-3xl font-serif italic font-bold text-[#3d2b1f] leading-tight group-hover:text-[#6f4e37] transition-colors duration-300">
+                    {{ t_attr(item.name) }}
+                  </h3>
+                  <div class="shrink-0 px-4 py-1.5 rounded-xl bg-[#6f4e37] text-white text-base font-black shadow-lg">
+                    {{ formatPrice(item.price) }} {{ $t('common.currency') }}
+                  </div>
+                </div>
 
-              <!-- CTA (Rule: 10% Accent, 44px min height) -->
-              <div class="mt-auto pt-5 flex items-center">
-                <button
-                  @click="$emit('addToCart', item)"
-                  class="h-[48px] px-8 rounded-full text-white text-[11px] font-black uppercase tracking-[0.2em] shadow-[0_10px_25px_rgba(251,195,188,0.3)] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
-                  :style="{ backgroundColor: 'var(--color-primary)', borderRadius: 'var(--border-radius)', color: 'var(--text-on-primary)' }"
-                >
-                  <span>{{ $t('add_to_cart') }}</span>
-                  <span class="text-lg leading-none">+</span>
-                </button>
+                <p v-if="t_attr(item.description)" class="text-base leading-relaxed text-[#6f4e37]/70 line-clamp-2 mt-2 italic font-medium">
+                  {{ t_attr(item.description) }}
+                </p>
+
+                <!-- Tags -->
+                <div v-if="item.dietary_tags?.length" class="flex flex-wrap gap-2 mt-4">
+                  <span v-for="tag in item.dietary_tags" :key="tag.id" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#faf3e0] border border-[#e8d5c4] text-[#6f4e37]">
+                    {{ tag.icon }} {{ t_attr(tag.name) }}
+                  </span>
+                </div>
+
+                <!-- CTA -->
+                <div v-if="cardMode === 'basic-pro'" class="mt-auto pt-4">
+                  <button @click.stop="$emit('addToCart', { ...item, category_name: category.name })"
+                    class="cafe-cta h-11 px-6 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2"
+                    :style="{ backgroundColor: 'var(--color-primary)', color: 'var(--text-on-primary)', borderRadius: 'var(--border-radius)' }">
+                    {{ $t('add_to_cart') }}
+                    <span class="text-base leading-none">+</span>
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        </div>
-      </section>
+            </article>
+          </div>
+        </section>
+      </template>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslate } from '#imports'
+import { computed, inject } from 'vue'
+
+const cardMode = inject('cardMode', 'basic')
+const openPreview = inject('openItemPreview') as any
+
+// Initialize Scroll Reveal
+useScrollReveal()
 
 const props = defineProps({
   restaurant: Object,
@@ -174,12 +152,11 @@ const { t_attr } = useTranslate()
 const coverStyle = computed(() => {
   const image = props.restaurant?.cover_image
   return image
-    ? `linear-gradient(rgba(109,76,65,0.15), rgba(109,76,65,0.15)), url('${image}')`
-    : 'linear-gradient(135deg, #f6b8b0 0%, #d68579 45%, #8d5b4b 100%)'
+    ? `url('${image}')`
+    : 'linear-gradient(135deg, #d4956a 0%, #a67c5b 45%, #5d4037 100%)'
 })
 
-const featuredItems = computed(() => props.menu?.flatMap((category: any) => category.items || []).slice(0, 4) || [])
-const totalItems = computed(() => props.menu?.reduce((sum: number, category: any) => sum + (category.items?.length || 0), 0) || 0)
+const featuredItems = computed(() => props.menu?.flatMap((category: any) => (category.items || []).map((i: any) => ({ ...i, category_name: category.name }))).slice(0, 10) || [])
 
 const resolveItemImage = (item: any) => item?.image || item?.image_path || null
 const formatPrice = (price: string | number) => Number(price || 0).toFixed(2)
@@ -188,7 +165,89 @@ defineEmits(['addToCart'])
 </script>
 
 <style scoped>
-.cafe-cozy {
+/* ── Base ── */
+.cafe-theme {
+  background-color: #faf3e0;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(111, 78, 55, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(212, 149, 106, 0.05) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 30c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10-10-4.477-10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10-10-4.477-10-10z' fill='%236f4e37' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
   scroll-behavior: smooth;
+}
+
+/* ── Logo ── */
+.cafe-logo {
+  animation: cafe-float 0.8s ease both;
+}
+
+@keyframes cafe-float {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Title ── */
+.cafe-title {
+  animation: cafe-title-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+@keyframes cafe-title-in {
+  from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ── Tagline ── */
+.cafe-tagline {
+  animation: cafe-title-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+/* ── Featured Card ── */
+.cafe-featured-card {
+  box-shadow: 0 4px 20px rgba(93, 64, 55, 0.06);
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cafe-featured-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(93, 64, 55, 0.1);
+  border-color: #a8d5ba;
+}
+
+/* ── Category Header ── */
+.cafe-cat {
+  animation: cafe-fade-up 0.7s ease both;
+}
+
+@keyframes cafe-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Item Cards ── */
+.cafe-card {
+  box-shadow: 0 10px 30px rgba(111, 78, 55, 0.03);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  border-bottom: 4px solid #e8d5c4;
+}
+
+.cafe-card:hover {
+  transform: translateY(-8px);
+  border-color: #6f4e37;
+  box-shadow: 0 30px 60px rgba(111, 78, 55, 0.1);
+}
+
+/* ── CTA ── */
+.cafe-cta {
+  box-shadow: 0 4px 16px rgba(168, 213, 186, 0.3);
+}
+
+/* ── Scrollbar ── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 </style>

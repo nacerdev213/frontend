@@ -1,7 +1,7 @@
 <template>
     <div :dir="locale === 'ar' ? 'rtl' : 'ltr'"
         class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4 overflow-hidden">
-        
+
         <!-- Language Switcher -->
         <div class="fixed top-6 right-6 lg:right-auto lg:left-6 z-50">
             <LanguageSwitcher />
@@ -42,14 +42,24 @@
                     </button>
                 </div>
 
-                <div class="mt-6 text-center">
+                <!-- <div v-if="!route.query.card" class="mt-6 text-center">
                     <span class="text-gray-400 text-sm">{{ $t('dont_have_account') }} </span>
                     <NuxtLink :to="{ path: '/admin/register', query: $route.query }"
                         class="text-orange-400 hover:text-orange-300 text-sm font-medium transition-colors">
                         {{ $t('create_one') }}
                     </NuxtLink>
+                </div> -->
+
+                <!-- Highlighted Create Account for Card Activation -->
+                <div v-if="route.query.card" class="mt-8 border-t border-white/10 pt-6">
+                    <p class="text-center text-gray-400 text-sm mb-4">{{ $t('dont_have_account') }}</p>
+                    <NuxtLink :to="{ path: '/admin/register', query: $route.query }"
+                        class="block w-full text-center bg-white text-gray-900 py-3.5 rounded-xl font-bold text-lg hover:bg-gray-100 transition-colors shadow-lg">
+                        {{ $t('create_one') }}
+                    </NuxtLink>
                 </div>
             </div>
+
         </div>
     </div>
 </template>

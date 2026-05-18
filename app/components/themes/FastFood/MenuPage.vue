@@ -1,118 +1,129 @@
 <template>
   <div
-    class="fast-food-modern min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fff9f2_0%,#fff2ef_45%,#fffef8_100%)] text-[#201311] pb-24"
+    class="ff-theme min-h-screen overflow-x-hidden pb-24"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
   >
-    <header class="relative isolate overflow-hidden" 
-      :style="{ minHeight: settings?.show_banner ? '40vh' : 'auto' }">
-      <!-- Dynamic Background Banner -->
+    <!-- ═══════ HERO — Bold & Explosive ═══════ -->
+    <header class="relative isolate overflow-hidden min-h-[50vh] flex items-end">
       <div v-if="settings?.show_banner" class="absolute inset-0 z-0">
-          <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-[#fff7f1]"></div>
-          <img src="https://images.unsplash.com/photo-1594212699903-ec8a3eea50f6?auto=format&fit=crop&q=80" 
-            class="w-full h-full object-cover opacity-60" alt="Banner" />
+        <div class="absolute inset-0 bg-cover bg-center scale-110" :style="{ backgroundImage: coverStyle }"></div>
       </div>
       <div v-else>
-          <div class="absolute inset-0 bg-cover bg-center" :style="{ backgroundImage: coverStyle }"></div>
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,183,3,0.45),transparent_25%),radial-gradient(circle_at_left,rgba(230,57,70,0.35),transparent_28%)]"></div>
-          <div class="absolute inset-0 bg-gradient-to-b from-[#371511]/48 via-[#371511]/68 to-[#fff7f1]"></div>
+        <div class="absolute inset-0 bg-cover bg-center scale-110" :style="{ backgroundImage: coverStyle }"></div>
       </div>
-      <div class="absolute -bottom-24 left-1/2 h-56 w-[130%] -translate-x-1/2 rounded-[50%] bg-[#fff7f1]"></div>
+      
 
-      <div class="relative z-10 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28"
-        :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
+      
+      <!-- Halftone pattern overlay -->
+      <div class="absolute inset-0 ff-halftone opacity-[0.03]"></div>
+
+      <div class="relative z-10 w-full px-5 pb-12 md:px-10 md:pb-16"
+        :class="settings?.header_align === 'center' ? 'text-center' : 'text-start'">
         <div class="mx-auto max-w-6xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/34 px-4 py-2 text-[11px] font-black uppercase tracking-[0.35em] text-[#fff7ef] backdrop-blur-xl shadow-xl"
-            :class="settings?.header_align === 'center' ? 'mx-auto' : ''">
-            <span class="h-2.5 w-2.5 rounded-full bg-[#ffb703] shadow-[0_0_18px_rgba(255,183,3,0.9)]"></span>
-            {{ t_attr(settings?.tagline) || 'Street energy' }}
-          </div>
-
-            <div class="mt-10 flex flex-col transition-all duration-500" 
-              :class="settings?.header_align === 'center' ? 'items-center text-center' : 'items-start text-left text-start'">
-              <div class="relative mb-6">
-                <div class="absolute -inset-4 rotate-6 rounded-[2rem] bg-[#ffb703]/35 blur-xl"></div>
-                <div class="absolute -inset-1 rotate-6 rounded-[2rem] border border-white/35"></div>
-                <div class="relative h-24 w-24 overflow-hidden rounded-[1.8rem] border-4 border-white/80 bg-white shadow-[0_24px_55px_rgba(0,0,0,0.3)] md:h-32 md:w-32">
-                  <template v-if="restaurant?.logo">
-                    <img :src="restaurant.logo" alt="Restaurant logo" class="h-full w-full object-cover" />
-                  </template>
-                  <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/icon_luxury_gold_logo_1774700005014.png" 
-                    class="h-full w-full object-contain p-4" />
-                </div>
+          <div class="flex flex-col" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start'">
+            <!-- Logo with glow -->
+            <div class="relative mb-6">
+              <div class="absolute -inset-3 rounded-2xl bg-[#ffb703]/30 blur-2xl ff-glow"></div>
+              <div class="relative h-22 w-22 md:h-28 md:w-28 overflow-hidden rounded-2xl rotate-3 border-4 border-white/90 bg-white shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
+                <template v-if="restaurant?.logo">
+                  <img :src="restaurant.logo" alt="Logo" class="h-full w-full object-cover" />
+                </template>
+                <span v-else class="flex h-full w-full items-center justify-center text-4xl">🍔</span>
               </div>
+            </div>
 
-            <h1 class="max-w-4xl text-4xl font-black uppercase tracking-tight text-white drop-shadow-[0_10px_25px_rgba(0,0,0,0.35)] md:text-6xl">
+
+            <!-- Name with stamp effect -->
+            <h1 class="ff-stamp max-w-4xl text-4xl md:text-7xl font-black uppercase tracking-tight text-white leading-[0.95]">
               {{ t_attr(restaurant?.name) || 'Fast Bites' }}
             </h1>
-            <p class="mt-5 max-w-2xl rounded-full border border-white/20 bg-black/38 px-5 py-2 text-sm font-semibold text-[#fff8f3] backdrop-blur-lg shadow-[0_14px_30px_rgba(0,0,0,0.18)] md:text-base">
-              {{ t_attr(restaurant?.description) || 'Fast, bold, crispy and made to impress at first glance.' }}
+
+            <!-- Tagline pill -->
+            <p v-if="t_attr(restaurant?.tagline) || t_attr(restaurant?.description)" 
+              class="ff-tagline mt-5 max-w-lg rounded-2xl bg-black/50 backdrop-blur-md px-5 py-3 text-sm md:text-base font-semibold text-white/90 border border-white/10">
+              {{ t_attr(restaurant?.tagline) || t_attr(restaurant?.description) }}
             </p>
           </div>
-
         </div>
       </div>
     </header>
 
-
-    <main class="mx-auto max-w-7xl px-4 py-8 md:px-8">
-      <section v-for="category in menu" :key="category.id" :id="'category-' + category.id" class="mb-12 scroll-mt-28">
-        <div class="mb-6 flex items-end justify-between gap-4"
-          :class="settings?.header_align === 'center' ? 'flex-col items-center text-center' : ''">
-          <div :class="settings?.header_align === 'center' ? 'text-center' : ''">
-            <div class="text-[10px] font-black uppercase tracking-[0.35em] text-[#e63946]/55" :style="{ fontFamily: 'var(--font-body)' }">Hot zone</div>
-            <h2 class="mt-2 text-2xl font-black uppercase italic text-[#e63946] md:text-3xl" :style="{ fontFamily: 'var(--font-heading)' }">
-              {{ t_attr(category.name) }}
-            </h2>
-          </div>
-          <div class="rounded-full bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-[#8d7a73] shadow-md border border-slate-100">
-            {{ category.items.length }} items
+    <!-- ═══════ MENU SECTIONS ═══════ -->
+    <main class="mx-auto max-w-6xl px-4 py-10 md:px-8">
+      <section v-for="(category, catIdx) in menu" :key="category.id" :id="'category-' + category.id" class="mb-16 scroll-mt-28">
+        
+        <!-- Infinite Marquee Category Header -->
+        <div class="ff-marquee-wrapper mb-10 w-[110%] -ml-[5%] rotate-[-1deg]">
+          <div class="ff-marquee-container bg-black border-y-4 border-black py-3 overflow-hidden flex shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)]">
+            <div class="ff-marquee-content flex gap-8 whitespace-nowrap text-[#ffb703] font-black text-2xl md:text-4xl uppercase tracking-widest">
+              <span v-for="i in 15" :key="i" class="flex items-center gap-8">
+                {{ t_attr(category.name) }} 
+                <span class="text-white text-xl">⚡</span>
+              </span>
+            </div>
+            <!-- Duplicate for seamless scroll -->
+            <div class="ff-marquee-content flex gap-8 whitespace-nowrap text-[#ffb703] font-black text-2xl md:text-4xl uppercase tracking-widest ml-8">
+              <span v-for="i in 15" :key="i" class="flex items-center gap-8">
+                {{ t_attr(category.name) }} 
+                <span class="text-white text-xl">⚡</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="grid gap-8" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg:grid-cols-2' : 'grid-cols-1'">
+        <!-- Items -->
+        <div class="grid gap-8" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'">
           <article
-            v-for="item in category.items"
+            v-for="(item, itemIdx) in category.items"
             :key="item.id"
-            class="group relative overflow-hidden rounded-[2.5rem] border border-white bg-white p-6 shadow-[0_16px_45px_rgba(79,24,16,0.08)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(230,57,70,0.16)] flex flex-col"
-            :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row items-center sm:items-start gap-8'"
+            class="ff-brutal-card reveal-item group relative bg-white border-4 border-black p-5 flex flex-col cursor-pointer transition-all duration-200"
+            :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row items-start gap-6'"
+            :style="{ animationDelay: `${itemIdx * 80}ms` }"
+            @click="openPreview(item, category.name)"
           >
-            <!-- Image Area (Rule: Dedicated space, object-cover, rounded-lg) -->
-            <div v-if="settings?.show_images !== false" class="relative overflow-hidden rounded-2xl bg-[#fff4eb] shrink-0"
-              :class="settings?.item_style === 'grid' ? 'mb-6 h-52 w-full' : 'h-32 w-32'">
+            <!-- Image -->
+            <div v-if="settings?.show_images !== false" class="relative overflow-hidden bg-[#ffb703] border-4 border-black shrink-0 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+              :class="settings?.item_style === 'grid' ? 'mb-5 h-48 w-full' : 'h-32 w-32'">
               <template v-if="resolveItemImage(item)">
-                <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <img :src="resolveItemImage(item)" class="h-full w-full object-cover grayscale-[20%] contrast-125 group-hover:grayscale-0 transition-all duration-300" />
               </template>
-              <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/fallback_fast_food_1774701021913.png" 
-                class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
+              <div v-else class="h-full w-full flex items-center justify-center bg-[#e63946]">
+                <span class="text-6xl drop-shadow-[2px_2px_0px_rgba(0,0,0,1)]">🍔</span>
+              </div>
             </div>
 
-            <div class="flex flex-col flex-1">
-              <div class="flex items-start justify-between gap-4 mb-2">
-                <!-- Name (Rule: Most prominent, Large & Bold) -->
-                <h3 class="text-2xl font-black italic uppercase leading-tight text-[#201311] transition-colors duration-300 group-hover:text-[#e63946]">
+            <!-- Content -->
+            <div class="flex flex-col flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="text-xl md:text-2xl font-black uppercase tracking-tight text-black group-hover:text-[#e63946] transition-colors line-clamp-2">
                   {{ t_attr(item.name) }}
                 </h3>
-                <!-- Price (Rule: Clear & Distinct) -->
-                <div class="shrink-0 px-3 py-1 bg-[#201311] rounded-xl text-lg font-black text-[#ffb703] border border-[#ffb703]/20">
-                  ${{ formatPrice(item.price) }}
+                <!-- Brutalist Price -->
+                <div class="shrink-0 bg-[#ffb703] border-2 border-black px-3 py-1 text-lg font-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rotate-3">
+                  {{ formatPrice(item.price) }} {{ $t('common.currency') }}
                 </div>
               </div>
 
-              <!-- Description (Rule: Small & Greyed) -->
-              <p class="text-sm leading-relaxed text-[#6f5c55]/80 line-clamp-2">
-                {{ t_attr(item.description) || 'Crowd-pleasing flavor packed into a loud and memorable presentation.' }}
+              <p v-if="t_attr(item.description)" class="text-sm font-bold text-black/70 line-clamp-2 mb-4">
+                {{ t_attr(item.description) }}
               </p>
 
-              <!-- CTA (Rule: 10% Accent, 44px min height) -->
-              <div class="mt-auto pt-6">
-                  <button
-                    @click.stop="$emit('addToCart', item)"
-                    class="h-[52px] w-full inline-flex items-center justify-center gap-3 rounded-2xl text-xs font-black uppercase tracking-[0.2em] shadow-lg transition-all duration-300 hover:opacity-90 active:scale-95"
-                    :style="{ backgroundColor: 'var(--color-primary)', color: 'var(--text-on-primary)', borderRadius: 'var(--border-radius)' }"
-                  >
-                    <span>{{ $t('add_to_cart') }}</span>
-                    <span class="text-xl">+</span>
-                  </button>
+              <!-- Dietary Tags -->
+              <div v-if="item.dietary_tags?.length" class="flex flex-wrap gap-2 mb-4">
+                <span v-for="tag in item.dietary_tags" :key="tag.id" 
+                  class="inline-flex items-center gap-1 px-2 py-1 text-[9px] font-black uppercase tracking-wider bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                  :style="{ color: tag.color || '#e63946' }">
+                  {{ tag.icon }} {{ t_attr(tag.name) }}
+                </span>
+              </div>
+
+              <!-- Arcade Button -->
+              <div v-if="cardMode === 'basic-pro'" class="mt-auto pt-2">
+                <button @click.stop="$emit('addToCart', { ...item, category_name: category.name })"
+                  class="ff-arcade-btn w-full h-12 bg-[#e63946] text-white border-4 border-black text-sm font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all">
+                  {{ $t('add_to_cart') }}
+                  <span class="text-xl font-black drop-shadow-[2px_2px_0px_rgba(0,0,0,1)]">+</span>
+                </button>
               </div>
             </div>
           </article>
@@ -123,8 +134,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useTranslate } from '#imports'
+import { computed, inject } from 'vue'
+
+const cardMode = inject('cardMode', 'basic')
+const openPreview = inject('openItemPreview') as any
+
+// Initialize Scroll Reveal
+useScrollReveal()
 
 const props = defineProps({
   restaurant: Object,
@@ -133,36 +149,106 @@ const props = defineProps({
 })
 
 const { t_attr } = useTranslate()
-const activeCategoryId = ref(props.menu?.[0]?.id || null)
 
 const coverStyle = computed(() => {
   const image = props.restaurant?.cover_image
   return image
-    ? `linear-gradient(rgba(32,19,17,0.15), rgba(32,19,17,0.15)), url('${image}')`
+    ? `url('${image}')`
     : 'linear-gradient(135deg, #ff5a36 0%, #e63946 42%, #35110d 100%)'
 })
 
-const totalItems = computed(() => props.menu?.reduce((sum: number, category: any) => sum + (category.items?.length || 0), 0) || 0)
-
 const resolveItemImage = (item: any) => item?.image || item?.image_path || null
 const formatPrice = (price: string | number) => Number(price || 0).toFixed(2)
-
-const scrollToCategory = (id: number) => {
-  activeCategoryId.value = id
-  const el = document.getElementById('category-' + id)
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
 
 defineEmits(['addToCart'])
 </script>
 
 <style scoped>
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* ── Base ── */
+.ff-theme {
+  background-color: #fff4e0;
+  background-image: radial-gradient(#000000 1px, transparent 1px);
+  background-size: 20px 20px;
+  scroll-behavior: smooth;
 }
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* ── Hero Brutalist Mods ── */
+.ff-stamp {
+  text-shadow: 6px 6px 0px #e63946, 10px 10px 0px #000;
+  transform: rotate(-2deg);
+}
+
+/* ── Infinite Marquee ── */
+.ff-marquee-container {
+  display: flex;
+  width: 100%;
+}
+.ff-marquee-content {
+  animation: marquee 20s linear infinite;
+  min-width: 100%;
+  flex-shrink: 0;
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+[dir="rtl"] .ff-marquee-content {
+  animation: marquee-rtl 20s linear infinite;
+}
+@keyframes marquee-rtl {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Brutalist Cards ── */
+.ff-brutal-card {
+  box-shadow: 8px 8px 0px 0px #000;
+  transform: translate(0, 0);
+}
+.ff-brutal-card:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0px 0px #e63946, 16px 16px 0px 0px #000;
+  z-index: 10;
+}
+
+/* ── Arcade Buttons ── */
+.ff-arcade-btn {
+  box-shadow: 6px 6px 0px 0px #000;
+  transform: translate(0, 0);
+}
+.ff-arcade-btn:hover {
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+.ff-arcade-btn:active {
+  transform: translate(6px, 6px) !important;
+  box-shadow: 0px 0px 0px 0px #000 !important;
+}
+
+@keyframes ff-reveal {
+  0% { transform: translate(30px, 30px) scale(0.6) rotate(-8deg); opacity: 0; }
+  85% { transform: translate(-8px, -8px) scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+.ff-reveal {
+  opacity: 0;
+  animation: ff-reveal 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 </style>

@@ -7,8 +7,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useHead, useI18n } from '#imports'
+import { computed, onErrorCaptured } from 'vue'
+import { useHead, useI18n, showError } from '#imports'
 
 import '~/assets/css/themes/traditional.css'
 import '~/assets/css/themes/fast-food.css'
@@ -18,6 +18,11 @@ import '~/assets/css/themes/pizzeria.css'
 import '~/assets/css/themes/seafood-sushi.css'
 
 const { locale, locales } = useI18n()
+
+onErrorCaptured((err) => {
+  showError({ statusCode: 500, message: err.message })
+  return false
+})
 
 // Reactive head management for lang and dir
 const head = useHead({

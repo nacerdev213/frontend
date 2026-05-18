@@ -30,7 +30,16 @@ export function useTranslate() {
         return ''
     }
 
+    const fixUrl = (val: any) => {
+        if (!val || typeof val !== 'string') return val
+        if (val.includes('localhost:8000')) {
+            return val.replace('http://localhost:8000', 'https://be.menuo.net')
+        }
+        return val
+    }
+
     return {
-        t_attr
+        t_attr,
+        fixUrl
     }
 }

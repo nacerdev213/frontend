@@ -30,13 +30,6 @@
                             :placeholder="$t('name')" />
                     </div>
                     <div>
-                        <label class="text-sm font-medium text-gray-300 mb-1.5 block">{{ $t('restaurant_name')
-                            }}</label>
-                        <input v-model="form.restaurant_name" type="text"
-                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:border-orange-500 focus:outline-none transition-colors"
-                            :placeholder="$t('restaurant_placeholder_new')" />
-                    </div>
-                    <div>
                         <label class="text-sm font-medium text-gray-300 mb-1.5 block">{{ $t('email') }}</label>
                         <input v-model="form.email" type="email"
                             class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:border-orange-500 focus:outline-none transition-colors"
@@ -92,7 +85,6 @@ const loading = ref(false)
 const error = ref('')
 const form = ref({
     name: '',
-    restaurant_name: '',
     email: '',
     password: '',
     password_confirmation: '',
@@ -106,7 +98,7 @@ onMounted(() => {
 })
 
 async function handleRegister() {
-    if (!form.value.name || !form.value.email || !form.value.password || !form.value.restaurant_name) {
+    if (!form.value.name || !form.value.email || !form.value.password) {
         error.value = t('fill_all_fields')
         return
     }
@@ -122,11 +114,11 @@ async function handleRegister() {
         // Handle redirection
         const intended = useCookie('auth_intended', { path: '/' })
         
-        // If we registered with a card, the restaurant is already linked. 
-        // Bypassing activation page to resolve paradox.
+        // If we registered with a card, we must now redirect to the activation page
+        // to complete the restaurant setup.
         if (form.value.card) {
             intended.value = null // Clear intended if it was activation page
-            navigateTo('/admin')
+            navigateTo(`/activate/${form.value.card}`)
         } else if (intended.value) {
             const dest = intended.value
             intended.value = null // Clear cookie

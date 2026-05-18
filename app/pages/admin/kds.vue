@@ -21,6 +21,10 @@
                  <span class="block text-white font-black uppercase tracking-widest text-xs">{{ $t('admin.all_stations') }}</span>
               </button>
            </div>
+
+           <p v-if="availableStations.length === 0" class="mt-12 text-white/30 text-[10px] font-black uppercase tracking-[0.3em] animate-pulse">
+               {{ $t('admin.waiting_new_orders') }}
+            </p>
         </div>
 
         <!-- Main KDS Header -->
@@ -45,9 +49,12 @@
                 </div>
                 <div class="w-px h-10 bg-slate-100"></div>
                 <!-- Connection Status -->
-                <div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-full border border-emerald-100">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-[10px] font-black text-emerald-600 uppercase tracking-widest">{{ $t('admin.connected') }}</span>
+                <div :class="['flex items-center gap-2 px-4 py-2 rounded-full border transition-all duration-500', 
+                    isConnected ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100']">
+                    <span :class="['w-2 h-2 rounded-full', isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500']"></span>
+                    <span :class="['text-[10px] font-black uppercase tracking-widest', isConnected ? 'text-emerald-600' : 'text-rose-600']">
+                        {{ isConnected ? $t('admin.connected') : $t('admin.reconnecting') }}
+                    </span>
                 </div>
             </div>
         </div>
@@ -88,10 +95,10 @@
                             shouldDimItem(item) ? 'opacity-30 grayscale' : 'opacity-100']">
                             <span class="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center font-black text-slate-400 text-sm border border-slate-100 shrink-0">{{ item.quantity }}</span>
                             <div class="flex-1 min-w-0">
-                                <span class="block font-black text-slate-900 text-sm leading-tight mb-1">{{ item.name }}</span>
-                                <p v-if="item.notes" class="text-[10px] font-black italic text-rose-500 uppercase leading-snug">"{{ item.notes }}"</p>
+                                <span class="block font-black text-slate-900 text-sm leading-tight mb-1">{{ t_attr(item.name) }}</span>
+                                <p v-if="item.notes" class="text-[10px] font-black italic text-rose-500 uppercase leading-snug">"{{ t_attr(item.notes) }}"</p>
                                 <div class="flex flex-wrap gap-1 mt-2">
-                                   <span v-for="opt in item.options" :key="opt" class="px-2 py-0.5 bg-slate-100 rounded-lg text-[8px] font-black text-slate-400 uppercase tracking-tighter">{{ opt }}</span>
+                                   <span v-for="opt in item.options" :key="opt" class="px-2 py-0.5 bg-slate-100 rounded-lg text-[8px] font-black text-slate-400 uppercase tracking-tighter">{{ t_attr(opt) }}</span>
                                 </div>
                             </div>
                         </li>
@@ -118,10 +125,11 @@
 import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useOrderStore } from '@/stores/useOrderStore'
-import { useI18n, useTranslate } from '#imports'
+import { useI18n, useTranslate, useCookie, useRuntimeConfig, useAuth } from '#imports'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
+const { restaurant } = useAuth()
 const store = useOrderStore()
 const { orders } = storeToRefs(store)
 const { t } = useI18n()
@@ -130,7 +138,9 @@ const { t_attr } = useTranslate()
 useHead({ title: `${t('admin.kds_title')} — DZQR` })
 
 const currentTime = ref('')
-const selectedStation = ref<string | null>(null)
+const selectedStation = ref<string | null>('all')
+const isConnected = ref(false)
+const connectionError = ref(false)
 
 // Discovery logic: find all unique categories in current orders
 const availableStations = computed(() => {
@@ -174,18 +184,44 @@ function selectStation(station: string) {
     selectedStation.value = station
 }
 
-let interval: any
+let eventSource: EventSource | null = null
 let timeInterval: any
 
 onMounted(() => {
+    const token = useCookie('auth_token').value
+    const config = useRuntimeConfig()
+    const sseUrl = `${config.public.apiBase}/orders/sse?token=${token}&restaurant_id=${restaurant.value?.id}`
+
+    eventSource = new EventSource(sseUrl)
+
+    eventSource.onopen = () => {
+        isConnected.value = true
+        connectionError.value = false
+    }
+
+    eventSource.addEventListener('update', (event: MessageEvent) => {
+        const data = JSON.parse(event.data)
+        store.orders = data
+        store.fetchStats()
+        isConnected.value = true
+    })
+
+    eventSource.addEventListener('heartbeat', () => {
+        isConnected.value = true
+    })
+
+    eventSource.onerror = () => {
+        isConnected.value = false
+        connectionError.value = true
+    }
+
     store.fetchOrders({ mode: 'kds' })
-    interval = setInterval(() => store.fetchOrders({ mode: 'kds' }), 5000)
     updateTime()
     timeInterval = setInterval(updateTime, 1000)
 })
 
 onUnmounted(() => {
-    if (interval) clearInterval(interval)
+    if (eventSource) eventSource.close()
     if (timeInterval) clearInterval(timeInterval)
 })
 

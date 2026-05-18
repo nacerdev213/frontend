@@ -21,7 +21,8 @@
           >
             <!-- Image Area -->
             <div 
-              class="shrink-0 overflow-hidden bg-slate-100"
+              class="shrink-0 overflow-hidden bg-slate-100 cursor-pointer"
+              @click="openPreview(item, category.name)"
               :class="[
                 settings.layout_type === 'list' ? 'h-24 w-24' : 'h-52 w-full',
                 settings.image_style === 'circle' ? 'rounded-full' : (settings.image_style === 'full' ? 'rounded-none' : 'rounded-2xl')
@@ -35,23 +36,35 @@
               <div v-else class="flex h-full w-full items-center justify-center text-4xl opacity-20">🍽️</div>
             </div>
 
-            <div class="flex flex-1 flex-col">
+            <div class="flex flex-1 flex-col cursor-pointer" @click="openPreview(item, category.name)">
               <div class="flex items-start justify-between gap-4 mb-2">
                 <h3 class="text-xl font-bold leading-tight text-slate-900 group-hover:dynamic-primary-text transition-colors">
                   {{ t_attr(item.name) }}
                 </h3>
                 <div class="shrink-0 font-black text-lg dynamic-primary-text">
-                   ${{ Number(item.price).toFixed(2) }}
+                   {{ Number(item.price).toFixed(2) }} {{ $t('common.currency') }}
                 </div>
               </div>
 
-              <p class="text-sm leading-relaxed text-slate-500 line-clamp-2 italic mb-5">
+              <p class="text-sm leading-relaxed text-slate-500 line-clamp-2 italic mb-3">
                 {{ t_attr(item.description) || 'A delicious and prepared choice from our premium menu.' }}
               </p>
 
-              <div class="mt-auto">
+              <!-- Dietary Tags -->
+              <div v-if="item.dietary_tags && item.dietary_tags.length" class="flex flex-wrap gap-2 mb-5">
+                <div v-for="tag in item.dietary_tags" :key="tag.id" 
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider shadow-sm border border-slate-50"
+                  :style="{ backgroundColor: (tag.color || '#05b0ac') + '15', color: tag.color || '#05b0ac' }"
+                  :title="t_attr(tag.name)"
+                >
+                  <span>{{ tag.icon }}</span>
+                  <span class="opacity-80">{{ t_attr(tag.name) }}</span>
+                </div>
+              </div>
+
+              <div v-if="cardMode === 'basic-pro'" class="mt-auto">
                 <button 
-                  @click="$emit('add-to-cart', item)"
+                  @click="$emit('add-to-cart', { ...item, category_name: category.name })"
                   class="h-[44px] px-6 rounded-xl dynamic-primary-bg text-xs font-black uppercase tracking-widest shadow-lg transition-all hover:scale-105 active:scale-95"
                   :style="{ borderRadius: 'var(--border-radius)', color: 'var(--text-on-primary)' }"
                 >
@@ -67,7 +80,11 @@
 </template>
 
 <script setup lang="ts">
+import { inject } from 'vue'
 import type { ThemeSettings } from '~/composables/useDynamicTheme'
+
+const cardMode = inject('cardMode', 'basic')
+const openPreview = inject('openItemPreview') as any
 
 defineProps<{
   menu: any[]

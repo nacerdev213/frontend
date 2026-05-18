@@ -111,56 +111,60 @@
       $i18n.locale === 'ar' ? 'right-0 border-l border-slate-200/50' : 'left-0 border-r border-slate-200/50',
       sidebarOpen ? 'translate-x-0' : ($i18n.locale === 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0')
     ]">
-      <!-- User Info Card -->
+      <!-- User Info Card Refined -->
       <div class="p-6">
         <ClientOnly>
-          <div
-            class="flex items-center gap-4 p-5 rounded-[2rem] bg-white border border-slate-100 shadow-sm hover:border-[#05b0ac]/20 transition-all duration-300 group">
-            <div
-              class="w-12 h-12 bg-gradient-to-br from-[#05b0ac] to-[#048a87] rounded-2xl flex items-center justify-center shadow-lg shadow-[#05b0ac]/20 group-hover:rotate-6 transition-all duration-500">
-              <span class="text-white font-black text-lg tracking-tighter">{{ userInitial }}</span>
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-[#05b0ac]/20 transition-all duration-500 group">
+            <div class="w-11 h-11 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-all duration-500 relative">
+               <span class="text-white font-bold text-base">{{ userInitial }}</span>
+               <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white"></div>
             </div>
             <div class="min-w-0">
-              <p class="text-[10px] uppercase font-black tracking-widest text-[#05b0ac] mb-0.5 opacity-80">Workspace Manager</p>
-              <p class="text-sm font-black text-slate-900 truncate tracking-tight">{{ user?.name || 'User' }}</p>
-              <p class="text-[10px] font-bold text-slate-500 truncate">{{ user?.email || 'user@example.com' }}</p>
+              <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">{{ $t('admin.manager') || 'Manager' }}</p>
+              <p class="text-xs font-bold text-slate-900 truncate tracking-tight">{{ user?.name || 'User' }}</p>
             </div>
           </div>
         </ClientOnly>
       </div>
 
-      <!-- Navigation -->
-      <nav class="px-5 pb-6 space-y-1.5">
+      <!-- Navigation Refined -->
+      <nav class="px-6 pb-6 space-y-1.5">
         <NuxtLink v-for="item in menuItems" :key="item.path" :to="item.path"
-          class="flex items-center gap-4 px-5 py-4 rounded-[1.5rem] text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-300 group relative overflow-hidden"
+          class="flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-all duration-300 group relative overflow-hidden"
           active-class="!bg-[#05b0ac]/5 !text-[#05b0ac]">
           <div
-            class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 group-hover:bg-white transition-all duration-300 shadow-sm"
-            :class="{ '!bg-white !shadow-lg !shadow-[#05b0ac]/10': $route.path === item.path }">
-            <span v-html="item.icon" class="w-5 h-5 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3" />
+            class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-50 group-hover:bg-white transition-all duration-300 shadow-sm"
+            :class="{ '!bg-white !shadow-lg !shadow-[#05b0ac]/5': $route.path === item.path }">
+            <span v-html="item.icon" class="w-4.5 h-4.5 transition-all duration-500 group-hover:scale-110" />
           </div>
-          <div class="flex flex-col">
-            <span class="text-[13px] font-black tracking-tight uppercase">{{ item.label }}</span>
-          </div>
-          <!-- Active Indicator -->
+          <span class="text-[10px] font-bold tracking-widest uppercase">{{ item.label }}</span>
+          
           <div v-if="$route.path === item.path" 
-            class="absolute inset-y-4 right-0 w-1.5 bg-gradient-to-b from-[#05b0ac] to-[#048a87] rounded-l-full shadow-[0_0_12px_rgba(5,176,172,0.4)]">
+            class="absolute inset-y-3 right-0 w-1 bg-[#05b0ac] rounded-l-full shadow-[0_0_10px_rgba(5,176,172,0.5)]">
           </div>
         </NuxtLink>
       </nav>
 
-      <!-- Bottom Brand -->
-      <div class="absolute bottom-8 left-6 right-6">
-        <div class="p-5 rounded-3xl bg-slate-900 shadow-2xl relative group overflow-hidden">
-          <div class="absolute -right-4 -top-4 w-16 h-16 bg-[#05b0ac]/20 blur-3xl rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+      <!-- Support Card -->
+      <div class="px-6 mt-4">
+         <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 relative group cursor-pointer overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-[#05b0ac]/5 rounded-full group-hover:scale-150 transition-all duration-700"></div>
+            <p class="text-[9px] font-bold text-[#05b0ac] uppercase tracking-widest mb-1.5">{{ $t('admin.need_help') || 'Need Help?' }}</p>
+            <p class="text-[10px] font-bold text-slate-600 leading-relaxed">{{ $t('admin.support_desc') || 'Our support team is available 24/7' }}</p>
+         </div>
+      </div>
+
+      <!-- Bottom Brand Refined -->
+      <div class="p-6 mt-auto">
+        <div class="p-4 rounded-2xl bg-slate-950 shadow-2xl relative group overflow-hidden">
+          <div class="absolute -right-4 -top-4 w-14 h-14 bg-[#05b0ac]/10 blur-2xl rounded-full group-hover:scale-150 transition-transform duration-700"></div>
           <div class="relative flex items-center justify-between">
             <div class="flex flex-col">
-              <span class="text-[8px] font-black text-[#05b0ac] uppercase tracking-[0.3em] mb-1">{{ $t('layout.powered_by_label') }}</span>
-              <span class="text-sm font-black text-white tracking-tighter">DZQR {{ $t('layout.platform') }}</span>
+              <span class="text-[7px] font-bold text-[#05b0ac] uppercase tracking-[0.3em] mb-0.5 opacity-70">{{ $t('layout.powered_by_label') }}</span>
+              <span class="text-[10px] font-bold text-white tracking-tighter">DZQR {{ $t('layout.platform') }}</span>
             </div>
-            <div
-              class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/5 transition-all duration-500 group-hover:rotate-12 group-hover:bg-white/20">
-              <span class="text-white text-sm">⚡</span>
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center border border-white/5 transition-all duration-500 group-hover:bg-white/10">
+              <span class="text-white text-[10px]">⚡</span>
             </div>
           </div>
         </div>
@@ -175,8 +179,10 @@
     </Transition>
 
     <!-- Main Content -->
-    <main class="mt-16 p-4 md:p-8 lg:p-10 h-[calc(100vh-4rem)] overflow-y-auto scroll-smooth bg-slate-50/50" :class="$i18n.locale === 'ar' ? 'lg:mr-72' : 'lg:ml-72'">
-      <slot />
+    <main class="mt-16 p-6 md:p-8 lg:p-10 h-[calc(100vh-4rem)] overflow-y-auto scroll-smooth bg-slate-50/50" :class="$i18n.locale === 'ar' ? 'lg:mr-72' : 'lg:ml-72'">
+      <div class="max-w-[1400px] mx-auto">
+        <slot />
+      </div>
     </main>
   </div>
 </template>
@@ -229,12 +235,7 @@ const menuItems = computed(() => {
       label: t('admin.my_restaurants'),
       path: '/admin/menu',
       icon: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>',
-    },
-    {
-      label: t('admin.kitchen_system'),
-      path: '/admin/kds',
-      icon: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>',
-    },
+    }
   ]
 })
 

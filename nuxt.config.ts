@@ -1,6 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false,
+  vue: {
+    runtimeCompiler: true
+  },
   compatibilityDate: '2025-07-15',
   future: {
     compatibilityVersion: 4,
@@ -8,6 +11,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
 
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@nuxtjs/sitemap'], // '@vite-pwa/nuxt'],
+  
+  css: ['~/assets/css/reveal.css'],
 
   site: {
     url: process.env.NUXT_PUBLIC_SITE_URL || 'https://c.menuo.net', // استبدل النطاق بنطاقك الفعلي
@@ -85,6 +90,8 @@ export default defineNuxtConfig({
         { property: 'og:description', content: 'قوائم طعام رقمية وبطاقات QR للمطاعم.' },
       ],
       link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Raleway:wght@300;400;500;600&family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;500;600&family=Poppins:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600;700&display=swap',
@@ -94,8 +101,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { swr: true },
-    '/[slug]': { swr: 3600 }, // Cache menu pages for 1 hour with SWR
     '/api/**': { cors: true },
   },
 

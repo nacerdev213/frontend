@@ -1,6 +1,6 @@
 <template>
   <div
-    class="theme-traditional min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#fff9f1_0%,#fff4e8_42%,#fffdf8_100%)] text-[#2c1810]"
+    class="theme-traditional min-h-screen overflow-x-hidden"
     :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
     :style="{ 
       fontFamily: 'var(--font-body)',
@@ -8,114 +8,145 @@
       '--color-accent': settings?.accent_color || '#efdc9c'
     }"
   >
-    <header class="relative isolate overflow-hidden border-b border-[#8b4513]/10">
-      <div class="absolute inset-0 bg-cover bg-center scale-105" :style="{ backgroundImage: coverStyle }"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(239,220,181,0.38),transparent_24%),radial-gradient(circle_at_80%_20%,rgba(139,69,19,0.18),transparent_24%)]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#4a2a18]/30 via-[#4a2a18]/58 to-[#fff9f1]"></div>
-      <div class="absolute -bottom-24 left-1/2 h-56 w-[125%] -translate-x-1/2 rounded-[50%] bg-[#fff9f1]"></div>
+    <!-- ═══════ HERO HEADER with Parallax ═══════ -->
+    <header class="trad-header relative isolate overflow-hidden min-h-[55vh] flex items-end">
+      <div class="trad-parallax-bg absolute inset-0 bg-cover bg-center" :style="{ backgroundImage: coverStyle }"></div>
 
-      <div class="relative z-10 px-6 pt-16 pb-24 md:px-8 md:pt-24 md:pb-32"
-        :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
-        <div class="mx-auto max-w-6xl" :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
-          <div class="inline-flex items-center gap-3 rounded-full border border-white/45 bg-[#2f1a11]/42 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.38em] text-[#fff8ef] backdrop-blur-xl shadow-lg">
-            <span class="h-2 w-2 rounded-full bg-[#efdc9c] shadow-[0_0_16px_rgba(239,220,156,0.8)]"></span>
-            {{ t_attr(settings?.tagline) || 'Heritage Edition' }}
+      
+      <!-- Grain Overlay -->
+      <div class="absolute inset-0 trad-grain opacity-[0.04]"></div>
+
+      <div class="relative z-10 w-full px-6 pb-16 md:px-10 md:pb-20"
+        :class="settings?.header_align === 'center' ? 'text-center' : 'text-start'">
+        <div class="mx-auto max-w-5xl">
+          <div class="flex flex-col" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start'">
+            <!-- Logo -->
+            <div class="trad-logo-ring relative mb-8">
+              <div class="h-24 w-24 md:h-28 md:w-28 rounded-full border-[3px] border-[#efdc9c]/60 bg-[#1a0e08]/40 shadow-[0_20px_60px_rgba(0,0,0,0.4)] overflow-hidden flex items-center justify-center">
+                <template v-if="restaurant?.logo">
+                  <img :src="restaurant.logo" alt="Logo" class="h-full w-full object-cover" />
+                </template>
+                <span v-else class="text-4xl text-[#efdc9c]">✦</span>
+              </div>
+            </div>
+
+
+            <!-- Restaurant Name -->
+            <h1 class="trad-title max-w-4xl text-4xl md:text-6xl font-bold tracking-tight text-[#fff9f1] leading-[1.1]"
+              :style="{ fontFamily: 'var(--font-heading)' }">
+              {{ t_attr(restaurant?.name) || 'Traditional Restaurant' }}
+            </h1>
+
+            <!-- Ornamental Divider -->
+            <div class="trad-divider flex items-center gap-4 mt-6">
+              <div class="h-px w-12 md:w-20 bg-gradient-to-r from-transparent to-[#efdc9c]/60"></div>
+              <span class="text-[#efdc9c] text-lg trad-ornament">❦</span>
+              <div class="h-px w-12 md:w-20 bg-gradient-to-l from-transparent to-[#efdc9c]/60"></div>
+            </div>
+
+            <!-- Tagline -->
+            <p class="mt-6 max-w-xl text-base md:text-lg text-[#d4c4a8] leading-relaxed font-light italic">
+              {{ t_attr(restaurant?.tagline) || t_attr(restaurant?.description) || '' }}
+            </p>
           </div>
+        </div>
+      </div>
+    </header>
 
-            <div class="mt-10 flex flex-col" :class="settings?.header_align === 'center' ? 'items-center' : 'items-start'">
-                <!-- Restaurant Logo -->
-                <div class="relative mb-8">
-                    <div class="h-24 w-24 md:h-32 md:w-32 rounded-full border-4 border-white bg-white shadow-xl overflow-hidden flex items-center justify-center relative z-10">
-                        <template v-if="restaurant?.logo">
-                            <img :src="restaurant.logo" alt="Logo" class="h-full w-full object-cover" />
-                        </template>
-                        <div v-else class="text-4xl text-[#8b4513]">✦</div>
-                    </div>
-                </div>
+    <!-- ═══════ MENU SECTIONS ═══════ -->
+    <main class="relative mx-auto max-w-5xl px-4 md:px-8 -mt-6 pb-20">
+      <section v-for="(cat, idx) in menu" :key="cat.id" :id="'category-' + cat.id"
+        class="trad-section mb-16 scroll-mt-28">
+        
+        <!-- Category Header -->
+        <div class="trad-cat-header flex flex-col items-center text-center mb-10 pt-8"
+          :style="{ animationDelay: `${idx * 120}ms` }">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="h-px w-10 md:w-16 bg-gradient-to-r from-transparent to-[#8b4513]/25"></div>
+            <span class="text-[#8b4513]/40 text-xs">✦</span>
+            <div class="h-px w-10 md:w-16 bg-gradient-to-l from-transparent to-[#8b4513]/25"></div>
+          </div>
+          <h2 class="text-3xl md:text-4xl font-bold text-[#3d1f0e] tracking-tight"
+            :style="{ fontFamily: 'var(--font-heading)' }">
+            {{ t_attr(cat.name) }}
+          </h2>
+          <div class="mt-4 w-20 h-[2px] bg-gradient-to-r from-transparent via-[#8b4513]/30 to-transparent rounded-full"></div>
+        </div>
 
-                <h1 class="max-w-4xl text-4xl font-bold tracking-tight text-[#fffaf4] drop-shadow-lg md:text-6xl"
-                    :style="{ fontFamily: 'var(--font-heading)' }">
-                    {{ t_attr(restaurant?.name) || 'Traditional Restaurant' }}
-                </h1>
-
-                <div class="mt-5 flex items-center gap-4">
-                    <div class="h-px w-16 bg-white/70 md:w-24"></div>
-                    <span class="text-2xl text-[#efdc9c]">❦</span>
-                    <div class="h-px w-16 bg-white/70 md:w-24"></div>
-                </div>
-
-                <p class="mt-6 max-w-2xl rounded-2xl border border-white/35 bg-[#2f1a11]/45 px-5 py-3 text-sm leading-7 text-[#fff8ef] backdrop-blur-xl md:text-lg">
-                    {{ t_attr(restaurant?.description) || 'Authentic flavors with a refined traditional identity.' }}
-                </p>
+        <!-- Items Grid -->
+        <div class="grid gap-6" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'">
+          <article v-for="(item, itemIdx) in cat.items" :key="item.id"
+            class="trad-card reveal-item group relative rounded-3xl bg-[#fffdf9] border border-[#e8d5c0]/50 p-5 md:p-6 flex flex-col gap-5 cursor-pointer"
+            :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row'"
+            :style="{ animationDelay: `${itemIdx * 100}ms` }"
+            @click="openPreview(item, cat.name)">
+            
+            <!-- Image -->
+            <div v-if="settings?.show_images !== false" 
+              class="shrink-0 overflow-hidden rounded-2xl bg-[#f5ebe0]"
+              :class="settings?.item_style === 'grid' ? 'h-44 w-full' : 'h-28 w-28 md:h-32 md:w-32'">
+              <template v-if="resolveItemImage(item)">
+                <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              </template>
+              <div v-else class="h-full w-full flex items-center justify-center">
+                <span class="text-4xl opacity-15">🍽</span>
+              </div>
             </div>
-        </div>
-    </div>
-</header>
 
-<main class="mx-auto -mt-10 max-w-6xl px-4 pb-16 md:px-8">
-    <section v-for="(cat, idx) in menu" :key="cat.id" :id="'category-' + cat.id"
-        class="mb-16 overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white/78 p-6 shadow-xl backdrop-blur-xl md:p-10 scroll-mt-28"
-        :style="{ animationDelay: `${(idx + 1) * 120}ms` }">
-        <div class="mb-10 text-center">
-            <div class="mx-auto mb-4 inline-flex items-center gap-3 rounded-full bg-[#fcf4e8] px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.35em] text-[#8b4513]">
-                <span class="text-sm">✦</span>
-                Traditional selection
+            <!-- Content -->
+            <div class="flex flex-1 flex-col min-w-0">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="text-xl md:text-2xl font-bold text-[#2c1810] leading-tight group-hover:text-[#8b4513] transition-colors duration-300"
+                  :style="{ fontFamily: 'var(--font-heading)' }">
+                  {{ t_attr(item.name) }}
+                </h3>
+                <div class="shrink-0 text-lg font-bold text-[#8b4513] tabular-nums"
+                  :style="{ color: 'var(--color-primary)' }">
+                  {{ formatPrice(item.price) }} {{ $t('common.currency') }}
+                </div>
+              </div>
+
+              <!-- Dotted line between name and price (list mode) -->
+              <div v-if="settings?.item_style !== 'grid'" class="hidden sm:block h-px bg-[repeating-linear-gradient(90deg,#d4b896_0,#d4b896_4px,transparent_4px,transparent_10px)] opacity-40 my-1"></div>
+
+              <p v-if="t_attr(item.description)" class="text-sm leading-relaxed text-[#8a7260] line-clamp-2 mt-2 italic">
+                {{ t_attr(item.description) }}
+              </p>
+
+              <!-- Dietary Tags -->
+              <div v-if="item.dietary_tags?.length" class="flex flex-wrap gap-1.5 mt-3">
+                <span v-for="tag in item.dietary_tags" :key="tag.id" 
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#f5ebe0] border border-[#e8d5c0]/50"
+                  :style="{ color: tag.color || '#8b4513' }">
+                  {{ tag.icon }} {{ t_attr(tag.name) }}
+                </span>
+              </div>
+
+              <!-- Add to Cart -->
+              <div v-if="cardMode === 'basic-pro'" class="mt-auto pt-4">
+                <button @click.stop="$emit('addToCart', { ...item, category_name: cat.name })"
+                  class="trad-cta h-11 px-6 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2"
+                  :style="{ backgroundColor: 'var(--color-primary)', color: 'var(--text-on-primary)', borderRadius: 'var(--border-radius)' }">
+                  {{ $t('add_to_cart') }}
+                  <span class="text-base leading-none">+</span>
+                </button>
+              </div>
             </div>
-            <h2 class="text-4xl font-bold text-[#4a2a18] md:text-5xl" :style="{ fontFamily: 'var(--font-heading)' }">
-                {{ t_attr(cat.name) }}
-            </h2>
-            <div class="mx-auto mt-6 h-px w-40 bg-gradient-to-r from-transparent via-[#8b4513]/30 to-transparent"></div>
+          </article>
         </div>
-
-        <div class="grid gap-8" :class="settings?.item_style === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'">
-            <article v-for="item in cat.items" :key="item.id"
-                class="group rounded-[2.5rem] border border-[#8b4513]/8 bg-[linear-gradient(180deg,#fffdfa_0%,#fff7ee_100%)] p-6 shadow-[0_12px_30px_rgba(76,42,24,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8b4513]/20 hover:shadow-[0_20px_45px_rgba(76,42,24,0.1)] flex flex-col gap-6"
-                :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row'">
-                <!-- Image Area -->
-                <div v-if="settings?.show_images !== false" class="h-32 w-full shrink-0 overflow-hidden rounded-2xl bg-[#f7ecdd] sm:w-32"
-                    :class="settings?.item_style === 'grid' ? 'mx-auto' : ''">
-                    <template v-if="resolveItemImage(item)">
-                        <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                    </template>
-                    <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/fallback_luxury_general_1774700987965.png" 
-                        class="h-full w-full object-cover opacity-60 grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" />
-                </div>
-
-                <div class="flex flex-1 flex-col">
-                    <div class="flex items-start justify-between gap-4 mb-2">
-                        <h3 class="text-2xl font-bold text-[#2c1810] group-hover:text-[#8b4513] transition-colors leading-tight"
-                            :style="{ fontFamily: 'var(--font-heading)' }">
-                            {{ t_attr(item.name) }}
-                        </h3>
-                        <div class="shrink-0 px-3 py-1 bg-[#8b4513]/5 rounded-lg text-lg font-black text-[#8b4513] border border-[#8b4513]/10"
-                            :style="{ color: 'var(--color-primary)', borderColor: 'var(--color-primary)' }">
-                            ${{ formatPrice(item.price) }}
-                        </div>
-                    </div>
-
-                    <p class="text-sm leading-relaxed text-[#704f38]/60 line-clamp-2 italic">
-                        {{ t_attr(item.description) || 'Prepared with authentic character.' }}
-                    </p>
-
-                    <div class="mt-auto pt-5 flex items-center gap-4">
-                        <button @click="$emit('addToCart', item)"
-                            class="h-[48px] px-6 rounded-full text-[11px] font-black uppercase tracking-[0.2em] shadow-lg transition-all duration-300 hover:opacity-90 hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
-                            :style="{ backgroundColor: 'var(--color-primary)', color: 'var(--text-on-primary)', borderRadius: 'var(--border-radius)' }">
-                            <span>{{ $t('add_to_cart') }}</span>
-                            <span class="text-lg leading-none">+</span>
-                        </button>
-                    </div>
-                </div>
-            </article>
-        </div>
-    </section>
-</main>
-</div>
+      </section>
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 
+const cardMode = inject('cardMode', 'basic')
+const openPreview = inject('openItemPreview') as any
+
+// Initialize Scroll Reveal
+useScrollReveal()
 
 const props = defineProps({
   restaurant: Object,
@@ -128,14 +159,143 @@ const { t_attr } = useTranslate()
 const coverStyle = computed(() => {
   const image = props.restaurant?.cover_image
   return image
-    ? `linear-gradient(rgba(76,42,24,0.12), rgba(76,42,24,0.12)), url('${image}')`
+    ? `url('${image}')`
     : 'linear-gradient(135deg, #8b4513 0%, #b97735 45%, #4a2a18 100%)'
 })
-
-const totalItems = computed(() => props.menu?.reduce((sum: number, category: any) => sum + (category.items?.length || 0), 0) || 0)
 
 const resolveItemImage = (item: any) => item?.image || item?.image_path || null
 const formatPrice = (price: string | number) => Number(price || 0).toFixed(2)
 
 defineEmits(['addToCart'])
 </script>
+
+<style scoped>
+/* ── Base ── */
+.theme-traditional {
+  background-color: #fff9f1;
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(139, 69, 19, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(239, 220, 156, 0.05) 0%, transparent 50%);
+  scroll-behavior: smooth;
+}
+
+/* ── Grain texture (CSS only) ── */
+.trad-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ── Parallax Header ── */
+.trad-header {
+  perspective: 1000px;
+}
+
+.trad-parallax-bg {
+  transform: scale(1.1);
+  will-change: transform;
+}
+
+/* ── Logo Ring Animation ── */
+.trad-logo-ring::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(239, 220, 156, 0.2);
+  animation: trad-ring-pulse 3s ease-in-out infinite;
+}
+
+@keyframes trad-ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.08); opacity: 0.6; }
+}
+
+/* ── Title Entrance ── */
+.trad-title {
+  animation: trad-title-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trad-title-in {
+  from { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ── Ornament Spin ── */
+.trad-ornament {
+  display: inline-block;
+  animation: trad-ornament-float 6s ease-in-out infinite;
+}
+
+@keyframes trad-ornament-float {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(10deg) scale(1.1); }
+}
+
+/* ── Divider Animation ── */
+.trad-divider {
+  animation: trad-divider-in 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+@keyframes trad-divider-in {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+/* ── Category Header ── */
+.trad-cat-header {
+  animation: trad-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trad-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Item Cards — 3D Lift Effect ── */
+.trad-card {
+  animation: trad-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              box-shadow 0.5s ease,
+              border-color 0.3s ease;
+  box-shadow: 0 4px 20px rgba(44, 24, 16, 0.04);
+}
+
+@keyframes trad-card-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes trad-reveal {
+  0% { transform: translateY(40px) scale(0.92); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.trad-reveal {
+  opacity: 0;
+  animation: trad-reveal 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.trad-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 24px 48px -12px rgba(139, 69, 19, 0.12), 0 0 0 1px rgba(139, 69, 19, 0.06);
+  border-color: rgba(139, 69, 19, 0.15);
+}
+
+/* ── CTA Button Glow ── */
+.trad-cta {
+  box-shadow: 0 4px 14px rgba(139, 69, 19, 0.15);
+  transition: all 0.3s ease;
+}
+
+.trad-cta:hover {
+  box-shadow: 0 8px 28px rgba(139, 69, 19, 0.25);
+}
+
+/* ── Respect reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>

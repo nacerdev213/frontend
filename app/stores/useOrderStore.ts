@@ -55,7 +55,7 @@ export const useOrderStore = defineStore('orders', () => {
 
             const url = `/orders?${params.toString()}`
             const res = await api.get<any>(url)
-            orders.value = res.data || [] 
+            orders.value = Array.isArray(res) ? res : (res.data || [])
             await fetchStats()
         } catch (e) {
             console.error('Failed to fetch orders', e)

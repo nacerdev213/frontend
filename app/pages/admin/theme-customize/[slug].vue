@@ -529,7 +529,7 @@
                              <h4 class="text-base lg:text-xl font-black text-slate-900 mb-1" :style="{ fontFamily: form.font_heading }">{{ item.name }}</h4>
                              <p class="text-[10px] lg:text-xs font-bold text-slate-400 mb-4 line-clamp-2" :style="{ fontFamily: form.font_body }">Sensory journey through crafted flavors.</p>
                              <div class="flex items-center justify-between">
-                                <span class="text-sm lg:text-lg font-black tracking-tight" :style="{ color: form.accent_color }">$32.00</span>
+                                <span class="text-sm lg:text-lg font-black tracking-tight" :style="{ color: form.accent_color }">32.00 {{ $t('common.currency') }}</span>
                                 <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-lg active:scale-90" :style="{ background: form.accent_color }">+</div>
                              </div>
                           </div>

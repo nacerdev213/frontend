@@ -14,12 +14,12 @@ export const useSwal = () => {
         danger?: boolean
     }) => {
         return $swal.fire({
-            title: options.title || t('confirm_title') || 'Are you sure?',
+            title: options.title || t('common.confirm_title') || 'Are you sure?',
             text: options.text,
             icon: options.icon || 'warning',
             showCancelButton: options.showCancelButton !== false,
-            confirmButtonText: options.confirmButtonText || t('confirm') || 'Confirm',
-            cancelButtonText: options.cancelButtonText || t('cancel') || 'Cancel',
+            confirmButtonText: options.confirmButtonText || t('common.confirm') || 'Confirm',
+            cancelButtonText: options.cancelButtonText || t('common.cancel') || 'Cancel',
             customClass: {
                 confirmButton: options.danger 
                     ? 'px-8 py-3.5 rounded-2xl bg-red-500 text-white font-black text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-lg mx-2'
@@ -57,7 +57,7 @@ export const useSwal = () => {
             title: ctx.title,
             text: ctx.text,
             icon: ctx.icon || 'info',
-            confirmButtonText: t('ok') || 'OK',
+            confirmButtonText: t('common.ok') || 'OK',
             customClass: {
                 confirmButton: 'px-8 py-3.5 rounded-2xl bg-[#05b0ac] text-white font-black text-xs uppercase tracking-widest hover:bg-[#049692] transition-all shadow-lg mx-2'
             }

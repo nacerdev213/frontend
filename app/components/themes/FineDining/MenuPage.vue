@@ -1,241 +1,459 @@
-<template>
-  <div
-    class="luxury-template min-h-screen overflow-x-hidden bg-[#120f0b] text-[#f6efe2]"
-    :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
-  >
-    <header class="relative isolate overflow-hidden">
-      <div class="absolute inset-0 bg-cover bg-center scale-105" :style="{ backgroundImage: coverStyle }"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.22),transparent_30%)]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/68 to-[#120f0b]"></div>
-
-      <div class="relative z-10 px-6 pt-16 pb-24 md:pt-24 md:pb-32" 
-        :class="settings?.header_align === 'center' ? 'text-center' : 'text-left text-start'">
-        <div class="mx-auto max-w-6xl">
-          <div class="inline-flex items-center gap-3 rounded-full border border-[#d4af37]/35 bg-black/35 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.45em] text-[#ffe6a0] backdrop-blur-xl">
-            <span class="h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_16px_rgba(212,175,55,0.9)]"></span>
-            {{ t_attr(settings?.tagline) || 'Signature Experience' }}
-          </div>
-
-          <div class="mt-10 flex flex-col transition-all duration-500" 
-            :class="settings?.header_align === 'center' ? 'items-center text-center' : 'items-start text-left text-start'">
-            <div class="relative mb-7">
-              <div class="absolute -inset-3 rounded-full border border-[#d4af37]/40"></div>
-              <div class="absolute -inset-7 rounded-full border border-white/10"></div>
-              <div class="h-28 w-28 overflow-hidden rounded-full border-[3px] border-[#d4af37] bg-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.55)] backdrop-blur-md md:h-36 md:w-36">
-                <template v-if="restaurant?.logo">
-                  <img :src="restaurant.logo" alt="Restaurant logo" class="h-full w-full object-cover" />
-                </template>
-                <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/icon_luxury_gold_logo_1774700005014.png" 
-                  class="h-full w-full object-contain p-6" />
-              </div>
-            </div>
-
-            <h1 class="max-w-4xl text-4xl font-bold uppercase tracking-[0.18em] text-[#fffdf8] drop-shadow-[0_14px_34px_rgba(0,0,0,0.5)] md:text-6xl">
-              {{ t_attr(restaurant?.name) || 'Fine Dining' }}
-            </h1>
-            <div class="mt-5 flex items-center gap-4">
-              <div class="h-px w-16 bg-[#d4af37]/50 md:w-24"></div>
-              <span class="text-xl text-[#d4af37]">◆</span>
-              <div class="h-px w-16 bg-[#d4af37]/50 md:w-24"></div>
-            </div>
-            <p class="mt-6 max-w-2xl rounded-[1.4rem] bg-black/24 px-5 py-3 text-sm leading-8 text-[#f8f1e5] shadow-[0_18px_40px_rgba(0,0,0,0.14)] md:text-lg">
-              {{ t_attr(restaurant?.description) || 'A refined culinary performance curated with elegance and depth.' }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <div class="mx-auto -mt-10 flex max-w-7xl flex-col gap-12 px-4 pb-16 md:flex-row md:px-6">
-      <aside class="hidden w-72 shrink-0 md:block">
-        <div class="sticky top-24 rounded-[2rem] border border-[#d4af37]/18 bg-black/32 p-6 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
-          <div class="mb-6 text-xs uppercase tracking-[0.35em] text-[#d4af37]">Categories</div>
-          <ul class="space-y-3">
-            <li v-for="category in menu" :key="category.id">
-              <a
-                :href="'#category-' + category.id"
-                class="block rounded-2xl border px-4 py-3 text-sm transition-all duration-300"
-                :class="activeCategoryId === category.id
-                  ? 'border-[#d4af37]/40 bg-[#d4af37]/12 text-white shadow-[0_10px_30px_rgba(212,175,55,0.16)]'
-                  : 'border-white/8 bg-white/[0.05] text-white/88 hover:border-[#d4af37]/20 hover:bg-white/[0.08] hover:text-white'"
-                :style="activeCategoryId === category.id ? { backgroundColor: 'var(--color-primary)', color: 'var(--text-on-primary)', borderColor: 'var(--color-primary)' } : {}"
-                @click="activeCategoryId = category.id"
-              >
-                {{ t_attr(category.name) }}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </aside>
-
-      <main class="flex-1">
-
-        <section
-          v-for="(category, index) in menu"
-          :key="category.id"
-          :id="'category-' + category.id"
-          class="mb-14 scroll-mt-28"
-          :class="{ 'pt-16 sm:pt-20': index === 0 }"
-        >
-          <div class="mb-8 flex items-center gap-5" :class="settings?.header_align === 'center' ? 'justify-center' : ''">
-            <div v-if="settings?.header_align !== 'center'" class="hidden h-px flex-1 bg-gradient-to-r from-transparent to-[#d4af37]/20 md:block"></div>
-            <div :class="settings?.header_align === 'center' ? 'text-center' : 'text-start text-left'">
-              <div class="mb-2 text-[10px] uppercase tracking-[0.35em] text-[#c7b58c]" :style="{ fontFamily: 'var(--font-body)' }">Chef selection</div>
-              <h2 class="text-2xl font-bold uppercase tracking-[0.16em] text-[#f3d57a] md:text-3xl" :style="{ fontFamily: 'var(--font-heading)' }">
-                {{ t_attr(category.name) }}
-              </h2>
-            </div>
-            <div class="h-px flex-1 bg-gradient-to-l from-transparent to-[#d4af37]/20"></div>
-          </div>
-
-          <div :class="settings?.item_style === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-8' : 'flex flex-col gap-10'">
-            <article
-              v-for="item in category.items"
-              :key="item.id"
-              class="group relative overflow-hidden rounded-[3rem] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))] p-10 shadow-[0_40px_100px_rgba(0,0,0,0.35)] transition-all duration-700 hover:-translate-y-2 hover:border-[#d4af37]/40 hover:shadow-[0_50px_120px_rgba(0,0,0,0.45)] flex flex-col gap-10 shimmer-hover items-center sm:items-start text-center sm:text-start"
-              :class="settings?.item_style === 'grid' ? '' : 'sm:flex-row'"
-            >
-              <!-- Image Area (Rule: Dedicated space, object-cover, rounded-2xl) -->
-              <div v-if="settings?.show_images !== false" class="h-48 w-48 shrink-0 overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl relative"
-                :class="settings?.item_style === 'grid' ? 'mx-auto mb-4' : ''">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent z-10 transition-opacity group-hover:opacity-0"></div>
-                <template v-if="resolveItemImage(item)">
-                  <img :src="resolveItemImage(item)" class="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
-                </template>
-                <img v-else src="file:///C:/Users/DMM/.gemini/antigravity/brain/236682ac-97c6-4bc1-8fa8-9cf92e3e9f6f/fallback_luxury_general_1774700987965.png" 
-                  class="h-full w-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-1000" />
-              </div>
-
-              <div class="flex flex-1 flex-col">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-                  <!-- Name (Rule: Most prominent, Large & Bold) -->
-                  <div class="relative">
-                    <h3 class="text-3xl font-black uppercase tracking-[0.12em] text-[#fffdf8] transition-colors duration-500 group-hover:text-[#f3d57a] leading-tight"
-                      :style="{ fontFamily: 'var(--font-heading)' }">
-                      {{ t_attr(item.name) }}
-                    </h3>
-                    <!-- Decorative separator (Mobile only) -->
-                    <div v-if="settings?.item_style === 'list'" class="mt-4 mx-auto w-12 h-px bg-[#d4af37]/30 sm:hidden"></div>
-                  </div>
-                  <!-- Price (Rule: Clear & Distinct) -->
-                  <div class="text-2xl font-black text-[#d4af37] tracking-wider sm:pt-1">
-                    ${{ formatPrice(item.price) }}
-                  </div>
-                </div>
-
-                <!-- Description (Rule: Small & Greyed) -->
-                <p class="text-[15px] leading-relaxed text-white/45 font-medium line-clamp-3 mb-8 italic"
-                  :style="{ fontFamily: 'var(--font-body)' }">
-                  {{ t_attr(item.description) || 'A polished plate designed for memorable evenings and elegant service.' }}
-                </p>
-
-                <!-- CTA (Rule: 10% Accent, 44px min height) -->
-                <div class="mt-auto pt-4">
-                  <button
-                    @click="$emit('addToCart', item)"
-                    class="h-[52px] px-10 inline-flex items-center gap-4 rounded-full text-[11px] font-black uppercase tracking-[0.4em] transition-all duration-500 hover:opacity-90 active:scale-95 shadow-[0_15px_45px_rgba(0,0,0,0.3)] text-black hover:shadow-[#d4af37]/20"
-                    :style="{ backgroundColor: 'var(--color-primary)', borderRadius: 'var(--border-radius)', color: 'var(--text-on-primary)' }"
-                  >
-                    <span>{{ $t('add_to_cart') }}</span>
-                    <i class="text-sm">✦</i>
-                  </button>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, inject } from 'vue'
 import { useTranslate } from '#imports'
 
-const props = defineProps({
-  restaurant: Object,
-  menu: Array as any,
-  settings: Object
-})
+const props = defineProps<{
+    restaurant: any
+    menu: any[]
+    settings: any
+}>()
 
 const { t_attr } = useTranslate()
-const activeCategoryId = ref(props.menu?.[0]?.id || null)
-const observer = ref<IntersectionObserver | null>(null)
+const { locale } = useI18n()
+const openItemPreview = inject('openItemPreview', null) as ((item: any, catName: string) => void) | null
+const cardMode = inject('cardMode', 'basic')
 
-const coverStyle = computed(() => {
-  const image = props.restaurant?.cover_image
-  return image
-    ? `linear-gradient(rgba(18,15,11,0.15), rgba(18,15,11,0.15)), url('${image}')`
-    : 'linear-gradient(135deg, #20160f 0%, #120f0b 45%, #2f2418 100%)'
-})
+// Initialize Scroll Reveal
+useScrollReveal()
 
-const totalItems = computed(() => props.menu?.reduce((sum: number, category: any) => sum + (category.items?.length || 0), 0) || 0)
+const activeCategoryIdx = ref(0)
+const scrollContainer = ref<HTMLElement | null>(null)
 
-const resolveItemImage = (item: any) => item?.image || item?.image_path || null
-const formatPrice = (price: string | number) => Number(price || 0).toFixed(2)
+const activeCategory = computed(() => props.menu?.[activeCategoryIdx.value])
 
+const formatPrice = (price: any) => {
+    return Number(price).toFixed(2)
+}
+
+// Staggered animation logic - replaced by global scroll reveal
 onMounted(() => {
-  observer.value = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id.replace('category-', '')
-          activeCategoryId.value = Number(id)
-        }
-      })
-    },
-    { threshold: 0.3, rootMargin: '-10% 0px -70% 0px' }
-  )
-
-  props.menu?.forEach((category: any) => {
-    const el = document.getElementById(`category-${category.id}`)
-    if (el) observer.value?.observe(el)
-  })
-})
-
-onUnmounted(() => {
-  observer.value?.disconnect()
+    // Reveal handled by useScrollReveal()
 })
 
 defineEmits(['addToCart'])
 </script>
 
+<template>
+    <div class="fd-luxury-wrapper" :dir="locale === 'ar' ? 'rtl' : 'ltr'">
+        <!-- Aurora Background -->
+        <div class="aurora-bg">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+        </div>
+
+        <!-- Progress Sidebar -->
+        <nav class="fd-sidebar">
+            <div class="fd-nav-inner sticky top-1/2 -translate-y-1/2">
+                <button v-for="(cat, idx) in menu" :key="cat.id" @click="activeCategoryIdx = idx"
+                    :class="['fd-nav-item', { active: activeCategoryIdx === idx }]">
+                    <span class="nav-number">{{ (idx + 1).toString().padStart(2, '0') }}</span>
+                    <span class="nav-label">{{ t_attr(cat.name) }}</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="fd-main-content">
+            <!-- Enhanced Hero with Full Width -->
+            <header class="fd-hero">
+                <div class="hero-cover-bg" :style="{ backgroundImage: restaurant.cover_image ? `url(${restaurant.cover_image})` : 'none' }">
+                </div>
+                <div class="hero-overlay"></div>
+                
+                <div class="hero-content relative z-10 px-6">
+                    <div v-if="restaurant.logo" class="avatar-box">
+                        <img :src="restaurant.logo" :alt="t_attr(restaurant.name)" class="fd-avatar" />
+                    </div>
+                    
+                    <div class="reveal-box">
+                        <p class="fd-tagline uppercase tracking-[0.5em] text-[#d4af37] text-[10px] mb-4">
+                            {{ t_attr(settings?.tagline) || 'Exquisite Culinary Journey' }}
+                        </p>
+                    </div>
+                    <h1 class="fd-title font-serif">
+                        {{ t_attr(restaurant.name) }}
+                    </h1>
+                    <div class="fd-divider-gold"></div>
+                </div>
+            </header>
+
+            <!-- Menu Body (with Sidebar Spacing) -->
+            <div class="fd-menu-body flex flex-col md:flex-row relative">
+                <section class="fd-menu-section">
+                <div v-if="activeCategory" class="category-header">
+                    <h2 class="cat-title font-serif">{{ t_attr(activeCategory.name) }}</h2>
+                    <p class="cat-count">{{ activeCategory.items?.length }} {{ $t('admin.items') }}</p>
+                </div>
+
+                <div class="fd-items-container">
+                    <div v-for="(item, idx) in activeCategory?.items" :key="item.id" class="fd-item-card glass-card reveal-item"
+                        :data-id="item.id" :style="{ animationDelay: `${idx * 100}ms` }"
+                        @click="openItemPreview?.(item, activeCategory.name)">
+                        
+                        <!-- Floating Circular Visual -->
+                        <div class="item-visual-box">
+                            <div class="image-frame">
+                                <img v-if="item.image_path" :src="item.image_path" :alt="t_attr(item.name)" class="circular-img" />
+                                <div v-else class="placeholder-icon">🍽️</div>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="item-details">
+                            <div class="title-row">
+                                <h3 class="item-name font-serif">{{ t_attr(item.name) }}</h3>
+                                <div class="fd-price-tag">
+                                    {{ formatPrice(item.price) }} <span class="currency">{{ $t('common.currency') }}</span>
+                                </div>
+                            </div>
+                            <p class="item-desc">{{ t_attr(item.description) }}</p>
+                            
+                            <!-- Diet Traits -->
+                            <div class="item-meta">
+                                <div v-for="trait in item.dietary_tags?.slice(0, 2)" :key="trait.id" class="mini-tag">
+                                    {{ trait.icon }} {{ t_attr(trait.name) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="cardMode === 'basic-pro'" class="action-btn" @click.stop="$emit('addToCart', { ...item, category_name: activeCategory.name })">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 4v16m8-8H4" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</template>
+
 <style scoped>
-.luxury-template {
-  scroll-behavior: smooth;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,900;1,400&family=Inter:wght@300;400;700;900&display=swap');
+
+.fd-luxury-wrapper {
+    --gold: #d4af37;
+    --dark-glass: rgba(10, 10, 10, 0.75);
+    --border-glass: rgba(212, 175, 55, 0.2);
+    background: #050505;
+    color: #fff;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow-x: hidden;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* Aurora Background */
+.aurora-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    filter: blur(100px);
+    opacity: 0.3;
+    pointer-events: none;
 }
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.blob {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    border-radius: 50%;
+    animation: move 60s infinite alternate cubic-bezier(0.45, 0, 0.55, 1);
 }
 
-/* Premium Shimmer Effect */
-.shimmer-hover:hover::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent,
-    rgba(212, 175, 55, 0.05),
-    transparent
-  );
-  transform: rotate(45deg);
-  animation: shimmer 1.5s infinite;
+.blob-1 { background: radial-gradient(circle, #1a2a6c 0%, transparent 70%); top: -10%; left: -10%; }
+.blob-2 { background: radial-gradient(circle, #b21f1f 0%, transparent 70%); bottom: -10%; right: -10%; animation-delay: -20s; }
+.blob-3 { background: radial-gradient(circle, #fdbb2d 0%, transparent 70%); top: 40%; left: 30%; animation-delay: -40s; }
+
+@keyframes move {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(20%, 15%) scale(1.1); }
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%) rotate(45deg); }
-  100% { transform: translateX(100%) rotate(45deg); }
+/* Sidebar Navigation */
+.fd-sidebar {
+    position: absolute;
+    left: 40px;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+    width: 200px;
+}
+
+[dir="rtl"] .fd-sidebar { left: auto; right: 40px; }
+
+.fd-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.5s ease;
+    width: 100%;
+}
+
+[dir="rtl"] .fd-nav-item { flex-direction: row-reverse; text-align: right; }
+
+.nav-number { font-size: 10px; font-weight: 900; letter-spacing: 2px; }
+.nav-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.5s ease;
+}
+
+[dir="rtl"] .nav-label { transform: translateX(10px); }
+
+.fd-nav-item:hover .nav-label, .fd-nav-item.active .nav-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.fd-nav-item.active { color: var(--gold); }
+
+/* Main Content */
+.fd-main-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+.fd-menu-section { 
+    padding: 0 40px 100px 260px;
+    width: 100%;
+    max-width: 1600px;
+}
+
+[dir="rtl"] .fd-menu-section { padding: 0 260px 100px 40px; }
+
+/* Hero Section */
+.fd-hero {
+    position: relative;
+    height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 80px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.hero-cover-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-image: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    z-index: -1;
+    transform: scale(1.1);
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.95));
+}
+
+.avatar-box {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 30px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    padding: 5px;
+    background: rgba(0,0,0,0.5);
+}
+
+.fd-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.fd-title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin: 10px 0;
+}
+
+.fd-divider-gold {
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+    margin: 30px auto 0;
+}
+
+/* Menu Items Grid */
+.fd-menu-section { padding: 0 0 100px; }
+.category-header { margin-bottom: 60px; }
+.cat-title { font-size: 3rem; font-style: italic; color: var(--gold); }
+.cat-count { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; opacity: 0.4; }
+
+.fd-items-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 80px;
+    max-width: 900px;
+}
+
+/* Circular Floating Image Frame */
+.fd-item-card {
+    position: relative;
+    padding: 40px 60px;
+    padding-left: 160px;
+    background: var(--dark-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: pointer;
+    min-height: 200px;
+    animation: fadeUp 1s ease forwards;
+}
+
+[dir="rtl"] .fd-item-card { padding-left: 60px; padding-right: 160px; }
+
+.item-visual-box {
+    position: absolute;
+    left: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    height: 180px;
+    z-index: 2;
+}
+
+[dir="rtl"] .item-visual-box { left: auto; right: -60px; }
+
+.image-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    padding: 3px;
+    background: #000;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    transition: transform 0.6s ease;
+    overflow: hidden;
+}
+
+.circular-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.fd-item-card:hover .image-frame { transform: scale(1.1) rotate(5deg); }
+
+.item-details { 
+    flex: 1; 
+    padding-bottom: 40px;
+}
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.item-name { font-size: 1.6rem; font-weight: 700; color: #fff; }
+.fd-price-tag { font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+.currency { font-size: 10px; margin-left: 4px; }
+.item-desc { font-size: 13px; color: rgba(255, 255, 255, 0.5); max-width: 90%; margin-bottom: 15px; }
+
+.item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+[dir="rtl"] .item-meta { justify-content: flex-start; }
+
+.mini-tag {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--gold);
+    padding: 5px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(212, 175, 55, 0.3);
+    transition: all 0.3s ease;
+}
+
+.mini-tag:hover {
+    background: var(--gold);
+    color: #000;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 1024px) {
+    .item-meta { justify-content: center; }
+}
+
+.action-btn {
+    position: absolute;
+    right: 25px;
+    bottom: 25px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    cursor: pointer;
+    z-index: 10;
+}
+
+[dir="rtl"] .action-btn { right: auto; left: 25px; }
+
+.fd-item-card:hover .action-btn { background: var(--gold); color: #000; }
+
+@keyframes fadeUp {
+    from { 
+        opacity: 0; 
+        transform: translateY(60px) scale(0.85) perspective(1000px) rotateX(15deg); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0) scale(1) rotateX(0); 
+    }
+}
+
+/* reveal-item handled globally in reveal.css */
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+    .fd-sidebar { display: none; }
+    .fd-menu-section { padding: 40px 20px !important; }
+    .fd-hero { height: 60vh; }
+    .fd-item-card { 
+        padding: 80px 25px 30px !important; 
+        margin-top: 50px;
+        text-align: center;
+    }
+    .item-visual-box {
+        left: 50% !important;
+        right: auto !important;
+        top: 0 !important;
+        transform: translate(-50%, -50%) !important;
+        width: 140px;
+        height: 140px;
+    }
+    .title-row { flex-direction: column; align-items: center; margin-bottom: 15px; }
+    .item-desc { max-width: 100%; margin-bottom: 20px; }
+    .action-btn { position: relative; margin: 25px auto 0; left: auto !important; right: auto !important; }
 }
 </style>
